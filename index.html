@@ -1,278 +1,282 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>المساعد الذكي - ASF</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سند - المساعد الذكي</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-:root{--bg:#0b0f19;--surface:#111827;--surface-alt:#1f2937;--border:#374151;--primary:#4f46e5;--primary-hover:#4338ca;--text:#f3f4f6;--text-muted:#9ca3af;--danger:#ef4444}
+:root{--bg:#121212;--surface:#1e1e1e;--alt:#2a2a2a;--border:#333;--text:#e3e3e3;--muted:#8e8e8e;--danger:#ef4444;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
-body{background:var(--bg);color:var(--text);height:100vh;display:flex;overflow:hidden}
-button,input,select,textarea{font:inherit;color:inherit;background:none;border:none;outline:none}
-.app-layout{display:flex;width:100%;height:100%}
-.sidebar{width:280px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;transition:transform .3s;z-index:10}
-.main-chat{flex:1;display:flex;flex-direction:column;background:var(--bg);position:relative;height:100%}
-.header{padding:1rem;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.chat-box{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
-.msg{max-width:80%;padding:1rem;border-radius:12px;line-height:1.6;position:relative;animation:fadeIn .2s ease}
-.msg.user{background:var(--primary);align-self:flex-start;border-bottom-left-radius:2px}
-.msg.assistant{background:var(--surface-alt);border:1px solid var(--border);align-self:flex-end;border-bottom-right-radius:2px;width:100%;max-width:100%}
-.input-area{padding:1rem;background:var(--surface);border-top:1px solid var(--border);display:flex;flex-direction:column;gap:.75rem}
-.input-box{display:flex;gap:.5rem;align-items:flex-end;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:.5rem 1rem}
-textarea{flex:1;resize:none;max-height:150px;min-height:24px;padding:.5rem 0}
-.btn{background:var(--primary);color:#fff;padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:.5rem;transition:background .2s}
-.btn:hover{background:var(--primary-hover)}
-.btn-icon{padding:.5rem;border-radius:8px;cursor:pointer;background:var(--surface-alt);border:1px solid var(--border)}
-.btn-icon:hover{background:var(--border)}
-.controls-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.85rem}
-.controls-bar select{background:var(--surface-alt);border:1px solid var(--border);padding:.3rem .6rem;border-radius:6px}
-.sidebar-header{padding:1rem;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:.5rem}
-.conv-list{flex:1;overflow-y:auto;padding:.5rem;display:flex;flex-direction:column;gap:.25rem}
-.conv-item{padding:.75rem;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--text-muted)}
-.conv-item:hover,.conv-item.active{background:var(--surface-alt);color:var(--text)}
-.auth-container{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100}
-.auth-card{background:var(--surface);border:1px solid var(--border);padding:2rem;border-radius:16px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:1rem}
-.auth-card input{background:var(--surface-alt);border:1px solid var(--border);padding:.75rem;border-radius:8px;width:100%}
-.error-banner{background:rgba(239,68,68,0.2);border:1px solid var(--danger);color:#fca5a5;padding:.75rem;border-radius:8px;font-size:.9rem}
-@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);height:100dvh;display:flex;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}:focus-visible{outline:2px solid #888}
+i{font-style:normal}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.6rem .8rem;width:100%}
+#auth{margin:auto;width:min(22rem,92vw);display:flex;flex-direction:column;gap:.75rem;text-align:center}
+#go{background:var(--text);color:var(--bg);font-weight:700}
+#app{display:flex;width:100%;height:100%;position:relative}
+.sidebar{width:280px;background:#171717;border-inline-start:1px solid var(--border);display:flex;flex-direction:column;padding:.75rem;gap:.5rem;position:absolute;inset-block:0;right:-280px;z-index:20;transition:right .3s}
+.sidebar.open{right:0}
+.list{flex:1;overflow-y:auto}
+.item{display:flex;border-radius:8px;color:var(--muted);font-size:.9rem}.item.active,.item:hover{background:var(--alt);color:var(--text)}
+.item button{padding:.65rem}.item button:first-child{flex:1;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{padding:1rem;display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.chat{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem;max-width:800px;width:100%;margin:0 auto}
+.welcome{margin:auto;text-align:center;font-size:1.8rem;font-weight:700}
+.msg{line-height:1.7;overflow-wrap:anywhere}.msg.user{background:var(--alt);align-self:flex-start;max-width:85%;padding:1rem;border-radius:12px;white-space:pre-wrap}
+.msg img{display:block;max-width:min(100%,20rem);border-radius:8px}
+.msg pre{direction:ltr;overflow:auto;background:#000;padding:.6rem;border-radius:8px}
+.msg table{display:block;overflow:auto;border-collapse:collapse}.msg td,.msg th{border:1px solid var(--border);padding:.3rem .6rem}
+.act{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:.2rem .5rem;border-radius:4px;margin-top:.5rem}
+.foot{padding:1rem;max-width:800px;width:100%;margin:0 auto}
+.input{display:flex;gap:.5rem;align-items:flex-end;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:.6rem .8rem;position:relative}
+textarea{flex:1;resize:none;min-height:32px;max-height:150px;outline:0}
+.icon{width:34px;height:34px;border-radius:50%;flex-shrink:0}#send{background:var(--text);color:var(--bg)}
+.menu{position:absolute;bottom:100%;right:0;margin-bottom:8px;width:240px;max-height:60vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px 0;z-index:30}
+.menu button,.menu summary{display:block;width:100%;text-align:start;padding:10px 14px;font-size:.85rem;cursor:pointer}
+.menu details button{padding-inline-start:30px}.menu button:hover{background:var(--alt)}
+.menu .on{font-weight:700}.menu .on::after{content:" ✓"}
+#preview{height:50px;border-radius:4px}
+#note{position:fixed;top:12px;inset-inline:0;margin:auto;width:max-content;max-width:92%;background:#7f1d1d;color:#fff;padding:.5rem 1rem;border-radius:10px;z-index:50}#note.info{background:var(--alt)}
+#overlay{position:fixed;inset:0;background:#0009;z-index:15}
+@media(min-width:768px){.sidebar{position:relative;right:0}#menuBtn,#overlay{display:none}}
 </style>
 </head>
 <body>
+<div id="note" role="status" hidden></div>
 
-<div id="authModal" class="auth-container" hidden>
-  <div class="auth-card">
-    <h2>تسجيل الدخول / إنشاء حساب</h2>
-    <div id="authError" class="error-banner" hidden></div>
-    <input type="email" id="authEmail" placeholder="البريد الإلكتروني">
-    <input type="password" id="authPassword" placeholder="كلمة المرور">
-    <div style="display:flex;gap:.5rem">
-      <button class="btn" style="flex:1" id="loginBtn">دخول</button>
-      <button class="btn" style="flex:1;background:var(--surface-alt);border:1px solid var(--border)" id="signupBtn">حساب جديد</button>
-    </div>
-  </div>
-</div>
+<form id="auth">
+  <h1>سند</h1>
+  <input id="name" class="box" placeholder="اسمك" hidden>
+  <input id="email" class="box" type="email" placeholder="البريد الإلكتروني" dir="ltr" required>
+  <input id="password" class="box" type="password" placeholder="كلمة المرور" dir="ltr" required>
+  <button id="go" class="box">تسجيل الدخول</button>
+  <button id="mode" type="button">ما عندك حساب؟ أنشئ حساب</button>
+</form>
 
-<div class="app-layout">
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <button class="btn" id="newChatBtn">+ محادثة جديدة</button>
-      <input type="text" id="searchChat" placeholder="بحث في المحادثات…" style="background:var(--surface-alt);border:1px solid var(--border);padding:.4rem .8rem;border-radius:6px;width:100%">
-    </div>
-    <div class="conv-list" id="convList"></div>
-    <div style="padding:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-      <span id="userEmailDisplay" style="font-size:.8rem;color:var(--text-muted)"></span>
-      <button class="btn-icon" id="logoutBtn" title="خروج">🚪</button>
-    </div>
+<div id="app" hidden>
+  <div id="overlay" hidden></div>
+  <aside class="sidebar" id="sidebar">
+    <button class="box" id="newBtn"><i class="fa-solid fa-plus"></i> محادثة جديدة</button>
+    <input class="box" id="search" placeholder="بحث…">
+    <div class="list" id="list"></div>
+    <button class="box" id="logout"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
   </aside>
-
-  <main class="main-chat">
-    <header class="header">
-      <h3 id="currentChatTitle">محادثة جديدة</h3>
-      <div style="display:flex;gap:.5rem">
-        <button class="btn-icon" id="exportBtn" title="تصدير المحادثة">📥</button>
-      </div>
+  <main>
+    <header>
+      <button class="icon" id="menuBtn" title="المحادثات"><i class="fa-solid fa-bars"></i></button>
+      <div>سند</div>
+      <button class="icon" id="exportBtn" title="تصدير المحادثة"><i class="fa-solid fa-arrow-down"></i></button>
     </header>
-
-    <div class="chat-box" id="chatBox"></div>
-
-    <div class="input-area">
-      <div class="controls-bar">
-        <label>القوة: 
-          <select id="effortLevel">
-            <option value="fast">سريع</option>
-            <option value="balanced" selected>متوازن</option>
-            <option value="deep">عميق/تحليلي</option>
-          </select>
-        </label>
-        <label>الأسلوب:
-          <select id="styleSelect" multiple style="height:28px">
-            <option value="practical" selected>عملي</option>
-            <option value="concise">مختصر</option>
-            <option value="creative">إبداعي</option>
-            <option value="friendly">ودود</option>
-          </select>
-        </label>
-        <button class="btn-icon" id="imageGenBtn" title="توليد صورة">🎨</button>
-        <label class="btn-icon" style="cursor:pointer" title="رفع صورة">📎<input type="file" id="imageUpload" accept="image/*" hidden></label>
+    <div class="chat" id="chat"></div>
+    <div class="foot">
+      <div id="previewBox" hidden><img id="preview" alt="معاينة"><button class="icon" id="removeImg" title="إزالة"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="input">
+        <div class="menu" id="menu" hidden>
+          <button id="upload"><i class="fa-solid fa-image"></i> رفع صورة</button>
+          <details><summary><i class="fa-solid fa-gauge-high"></i> مستوى الأداء</summary>
+            <button data-effort="fast">سريع</button><button data-effort="balanced" class="on">متوازن وعملي</button><button data-effort="deep">عميق</button></details>
+          <details><summary><i class="fa-solid fa-lightbulb"></i> الأسلوب (تقدر تختار أكثر من واحد)</summary>
+            <button data-style="عملي" class="on">عملي</button><button data-style="مختصر">مختصر</button><button data-style="إبداعي">إبداعي</button><button data-style="ودود">ودود</button></details>
+        </div>
+        <button class="icon" id="plus" title="الخيارات"><i class="fa-solid fa-plus"></i></button>
+        <textarea id="input" rows="1" placeholder="اسأل عن أي شيء"></textarea>
+        <button class="icon" id="send" title="إرسال"><i class="fa-solid fa-arrow-up"></i></button>
       </div>
-      <div id="imagePreviewContainer" hidden style="display:flex;gap:.5rem;align-items:center">
-        <img id="imagePreview" style="height:50px;border-radius:4px;border:1px solid var(--border)">
-        <button class="btn-icon" id="removeImageBtn" style="color:var(--danger)">✕</button>
-      </div>
-      <div class="input-box">
-        <textarea id="userInput" placeholder="اكتب رسالتك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
-        <button class="btn" id="sendBtn">إرسال</button>
-      </div>
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
     </div>
   </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
-const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-let currentUser = null;
-let currentConvId = null;
-let conversations = [];
-let messages = [];
-let attachedImage = null;
-
+const URL_ = 'https://btomgogghswckgpyjhvc.supabase.co';
+const KEY = 'sb_publishable_uQXH-n6Voz4AVaWWZQKO4A_1ZHmjWS9';
+const sb = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
+let user = null, chats = [], msgs = [], current = null, file = null, editing = null, busy = false, signup = false;
+let effort = 'balanced', picked = ['عملي'];
 
-async function init() {
+const note = (t = '', info = false) => { $('note').textContent = t; $('note').hidden = !t; $('note').className = info ? 'info' : ''; };
+const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+async function run(fn) {
+  if (busy) return note('انتظر انتهاء العملية الحالية', true);
+  busy = true; note();
+  try { await fn(); } catch (e) { note('خطأ: ' + e.message); } finally { busy = false; }
+}
+const sidebar = open => { $('sidebar').classList.toggle('open', open); $('overlay').hidden = !open; };
+
+async function loadChats() {
+  chats = ok(await sb.from('chats').select('*').order('updated_at', { ascending: false }));
+  drawChats();
+}
+function drawChats() {
+  const q = $('search').value.trim().toLowerCase();
+  $('list').replaceChildren(...chats.filter(c => c.title.toLowerCase().includes(q)).map(c => el('div', { className: 'item' + (c.id === current ? ' active' : '') },
+    el('button', { textContent: c.title, onclick: () => run(() => openChat(c.id)) }),
+    el('button', { textContent: '✕', title: 'حذف', onclick: () => run(() => removeChat(c.id)) }))));
+}
+function reset() { current = null; msgs = []; editing = null; setFile(null); $('input').value = ''; }
+async function openChat(id) {
+  const data = ok(await sb.from('messages').select('*').eq('chat_id', id).order('created_at'));
+  reset(); current = id; msgs = data; drawChats(); await draw(); sidebar(false);
+}
+async function removeFiles(rows) {
+  const paths = rows.map(m => m.file_path).filter(Boolean);
+  if (paths.length) ok(await sb.storage.from('media').remove(paths));
+}
+async function removeChat(id) {
+  if (!confirm('حذف المحادثة؟')) return;
+  await removeFiles(ok(await sb.from('messages').select('file_path').eq('chat_id', id)));
+  ok(await sb.from('chats').delete().eq('id', id));
+  if (id === current) { reset(); await draw(); }
+  await loadChats();
+}
+async function draw() {
+  if (!msgs.length) {
+    const name = user?.user_metadata?.name;
+    return $('chat').replaceChildren(el('div', { className: 'welcome', textContent: 'كيف أقدر أساعدك اليوم' + (name ? ' يا ' + name : '') + '؟' }));
+  }
+  const nodes = await Promise.all(msgs.map(async (m, i) => {
+    const node = el('div', { className: 'msg ' + m.role, dir: 'auto' });
+    if (m.role === 'user') node.textContent = m.content;
+    else node.innerHTML = DOMPurify.sanitize(marked.parse(m.content), { FORBID_TAGS: ['img', 'style', 'form'] });
+    if (m.file_path) {
+      const url = ok(await sb.storage.from('media').createSignedUrl(m.file_path, 3600)).signedUrl;
+      node.append(el('img', { src: url, alt: 'صورة' }), el('a', { href: url, target: '_blank', className: 'act', textContent: 'فتح الصورة' }));
+    }
+    if (m.role === 'user') node.append(el('div', {}, el('button', { className: 'act', textContent: 'تعديل', onclick: () => { editing = i; $('input').value = m.content; $('input').focus(); } })));
+    else node.append(el('div', {}, el('button', { className: 'act', textContent: 'نسخ', onclick: () => run(async () => { await navigator.clipboard.writeText(m.content); note('تم النسخ', true); }) })));
+    return node;
+  }));
+  if (msgs.at(-1).role === 'user') nodes.push(el('button', { className: 'act', textContent: 'إعادة المحاولة', onclick: () => run(reply) }));
+  $('chat').replaceChildren(...nodes); $('chat').scrollTop = $('chat').scrollHeight;
+}
+async function addMessage(role, content, file_path = null) {
+  msgs.push(ok(await sb.from('messages').insert({ chat_id: current, role, content, file_path }).select().single()));
+  ok(await sb.from('chats').update({ updated_at: new Date().toISOString() }).eq('id', current));
+}
+async function ensureChat(title) {
+  if (current) return;
+  current = ok(await sb.from('chats').insert({ title: title.slice(0, 30) || 'صورة' }).select().single()).id;
+}
+async function callAI(body) {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) {
-    $('authModal').hidden = false;
-  } else {
-    currentUser = session.user;
-    $('userEmailDisplay').textContent = currentUser.email;
-    await loadConversations();
-  }
+  const r = await fetch(URL_ + '/functions/v1/ai', { method: 'POST', body: JSON.stringify(body),
+    headers: { apikey: KEY, Authorization: 'Bearer ' + session?.access_token, 'Content-Type': 'application/json' } });
+  if (r.ok) return r;
+  const d = await r.json().catch(() => ({}));
+  throw new Error(`${r.status}: ${d.error || d.message || r.statusText}`);
 }
-
-$('loginBtn').onclick = async () => {
-  const { error } = await sb.auth.signInWithPassword({ email: $('authEmail').value, password: $('authPassword').value });
-  if (error) { $('authError').textContent = error.message; $('authError').hidden = false; }
-  else location.reload();
-};
-
-$('signupBtn').onclick = async () => {
-  const { error } = await sb.auth.signUp({ email: $('authEmail').value, password: $('authPassword').value });
-  if (error) { $('authError').textContent = error.message; $('authError').hidden = false; }
-  else alert('تم الحرسال رابط التفعيل أو تم التسجيل بنجاح!');
-};
-
-$('logoutBtn').onclick = async () => {
-  await sb.auth.signOut();
-  location.reload();
-};
-
-async function loadConversations() {
-  const { data, error } = await sb.from('conversations').select('*').order('pinned', { ascending: false }).order('updated_at', { ascending: false });
-  if (!error) {
-    conversations = data || [];
-    renderConversations();
-    if (conversations.length > 0 && !currentConvId) selectConv(conversations[0].id);
-    else if (conversations.length === 0) createNewChat();
-  }
-}
-
-function renderConversations(filter = '') {
-  const list = $('convList');
-  list.innerHTML = '';
-  conversations.filter(c => c.title.toLowerCase().includes(filter.toLowerCase())).forEach(c => {
-    const div = document.createElement('div');
-    div.className = `conv-item ${c.id === currentConvId ? 'active' : ''}`;
-    div.innerHTML = `<span>${c.pinned ? '📌 ' : ''}${c.title}</span>`;
-    div.onclick = () => selectConv(c.id);
-    list.appendChild(div);
-  });
-}
-
-async function createNewChat() {
-  const { data, error } = await sb.from('conversations').insert([{ user_id: currentUser.id, title: 'محادثة جديدة' }]).select().single();
-  if (!error) {
-    conversations.unshift(data);
-    selectConv(data.id);
-  }
-}
-
-async function selectConv(id) {
-  currentConvId = id;
-  const conv = conversations.find(c => c.id === id);
-  $('currentChatTitle').textContent = conv ? conv.title : 'محادثة';
-  renderConversations();
-  
-  const { data } = await sb.from('messages').select('*').eq('conversation_id', id).order('created_at', { ascending: true });
-  messages = data || [];
-  renderMessages();
-}
-
-function renderMessages() {
-  const box = $('chatBox');
-  box.innerHTML = '';
-  messages.forEach(m => {
-    const div = document.createElement('div');
-    div.className = `msg ${m.role}`;
-    div.textContent = m.content;
-    box.appendChild(div);
-  });
-  box.scrollTop = box.scrollHeight;
-}
-
-$('newChatBtn').onclick = createNewChat;
-$('searchChat').oninput = e => renderConversations(e.target.value);
-
-$('imageUpload').onchange = e => {
-  const file = e.target.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      attachedImage = ev.target.result;
-      $('imagePreview').src = attachedImage;
-      $('imagePreviewContainer').hidden = false;
-    };
-    reader.readAsDataURL(file);
-  }
-};
-
-$('removeImageBtn').onclick = () => {
-  attachedImage = null;
-  $('imagePreviewContainer').hidden = true;
-  $('imageUpload').value = '';
-};
-
-$('userInput').onkeydown = e => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    sendMessage();
-  }
-};
-
-$('sendBtn').onclick = sendMessage;
-
-async function sendMessage() {
-  const text = $('userInput').value.trim();
-  if ((!text && !attachedImage) || !currentConvId) return;
-
-  const effort = $('effortLevel').value;
-  const styles = Array.from($('styleSelect').selectedOptions).map(o => o.value);
-
-  const userMsgContent = text + (attachedImage ? ' [صورة مرفقة]' : '');
-  const userMsg = { conversation_id: currentConvId, role: 'user', content: userMsgContent };
-  
-  messages.push(userMsg);
-  renderMessages();
-  $('userInput').value = '';
-  
-  // حفظ رسالة المستخدم
-  await sb.from('messages').insert([userMsg]);
-
-  // إضافة رد وهمي مؤقت للتدفق (Stream simulation)
-  const assistantMsg = { conversation_id: currentConvId, role: 'assistant', content: 'جاري التفكير...' };
-  messages.push(assistantMsg);
-  renderMessages();
-
+async function reply() {
+  const node = el('div', { className: 'msg assistant', dir: 'auto', textContent: 'جاري التفكير…' });
+  $('chat').append(node);
   try {
-    // محاكاة استدعاء الخادم الآمن والرد المتدفق
-    setTimeout(async () => {
-      const reply = `أهلاً بك يا عبود. استلمت طلبك بقوة (${effort}) والأساليب المحددة (${styles.join(', ')}). كيف أقدر أساعدك أكثر؟`;
-      assistantMsg.content = reply;
-      renderMessages();
-      await sb.from('messages').insert([{ conversation_id: currentConvId, role: 'assistant', content: reply }]);
-    }, 1000);
-  } catch (err) {
-    assistantMsg.content = 'حدث خطأ تقني أثناء تنفيذ الطلب: ' + err.message;
-    renderMessages();
+    const r = await callAI({ mode: 'chat', chatId: current, effort, styles: picked.map((name, i) => ({ name, weight: Math.max(1, 3 - i) })) });
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '', text = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (buffer + value).split('\n'); buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data:') || line.includes('[DONE]')) continue;
+        const data = JSON.parse(line.slice(5));
+        if (data.error) throw new Error(data.error.message);
+        text += data.choices?.[0]?.delta?.content ?? '';
+      }
+      if (text) node.textContent = text;
+      $('chat').scrollTop = $('chat').scrollHeight;
+    }
+    if (!text) throw new Error('رد فارغ');
+    await addMessage('assistant', text); await loadChats();
+  } finally { await draw(); }
+}
+async function send() {
+  const text = $('input').value.trim();
+  if (!text && !file) return;
+  if (editing !== null) {
+    if (!text) return;
+    const m = msgs[editing], later = msgs.slice(editing + 1);
+    ok(await sb.from('messages').update({ content: text }).eq('id', m.id));
+    if (later.length) {
+      ok(await sb.from('messages').delete().in('id', later.map(x => x.id)));
+      await removeFiles(later);
+    }
+    m.content = text; msgs = msgs.slice(0, editing + 1); editing = null;
+  } else {
+    await ensureChat(text);
+    let path = null;
+    if (file) {
+      note('جاري رفع الصورة…', true);
+      path = `${user.id}/${crypto.randomUUID()}.${file.type.split('/')[1]}`;
+      ok(await sb.storage.from('media').upload(path, file));
+      note();
+    }
+    await addMessage('user', text, path);
   }
+  $('input').value = ''; setFile(null); await draw(); await reply();
+}
+function setFile(f) {
+  if (f && f.size > 5 * 1024 * 1024) { note('الحد 5MB'); f = null; }
+  file = f; $('file').value = ''; $('previewBox').hidden = !f;
+  if (f) $('preview').src = URL.createObjectURL(f);
 }
 
-init();
+$('mode').onclick = () => {
+  signup = !signup; $('name').hidden = !signup; note();
+  $('go').textContent = signup ? 'إنشاء حساب' : 'تسجيل الدخول';
+  $('mode').textContent = signup ? 'عندك حساب؟ سجل دخول' : 'ما عندك حساب؟ أنشئ حساب';
+};
+$('auth').onsubmit = e => { e.preventDefault(); run(async () => {
+  const email = $('email').value.trim(), password = $('password').value;
+  const data = ok(await (signup
+    ? sb.auth.signUp({ email, password, options: { data: { name: $('name').value.trim() } } })
+    : sb.auth.signInWithPassword({ email, password })));
+  $('password').value = '';
+  if (signup && !data.session) note('تحقق من بريدك لتأكيد الحساب', true);
+}); };
+$('logout').onclick = () => run(async () => ok(await sb.auth.signOut({ scope: 'local' })));
+$('newBtn').onclick = () => run(async () => { reset(); drawChats(); await draw(); sidebar(false); });
+$('search').oninput = drawChats;
+$('menuBtn').onclick = () => sidebar(true);
+$('overlay').onclick = () => sidebar(false);
+$('plus').onclick = e => { e.stopPropagation(); $('menu').hidden = !$('menu').hidden; };
+$('menu').onclick = e => e.stopPropagation();
+document.addEventListener('click', () => { $('menu').hidden = true; });
+$('upload').onclick = () => { $('menu').hidden = true; $('file').click(); };
+document.querySelectorAll('[data-effort]').forEach(b => b.onclick = () => {
+  effort = b.dataset.effort;
+  document.querySelectorAll('[data-effort]').forEach(x => x.classList.toggle('on', x === b));
+});
+document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => {
+  const s = b.dataset.style;
+  picked = picked.includes(s) ? picked.filter(x => x !== s) : [...picked, s];
+  b.classList.toggle('on');
+});
+$('file').onchange = () => setFile($('file').files[0]);
+$('removeImg').onclick = () => setFile(null);
+$('send').onclick = () => run(send);
+$('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(send); } };
+$('exportBtn').onclick = () => {
+  if (!msgs.length) return note('لا توجد محادثة للتصدير', true);
+  el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(msgs, null, 2)])), download: 'chat.json' }).click();
+};
+
+sb.auth.onAuthStateChange((_e, session) => setTimeout(() => {
+  const next = session?.user ?? null;
+  $('auth').hidden = !!next; $('app').hidden = !next;
+  if (next?.id === user?.id) return;
+  if (user) return location.reload();
+  user = next;
+  run(async () => { await draw(); await loadChats(); });
+}, 0));
 </script>
 </body>
 </html>
