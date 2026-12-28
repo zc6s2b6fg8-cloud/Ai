@@ -3,145 +3,276 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>المساعد</title>
+<title>المساعد الذكي - ASF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--fg:#111418;--line:#6b7280;--alt:#eef1f4;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#14171b;--fg:#f3f5f7;--line:#8b949e;--alt:#222830}}
-body{margin:0 auto;max-width:40rem;padding:1rem;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
-input,textarea,button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.5rem}
-input,textarea{width:100%;box-sizing:border-box;margin-bottom:.5rem}
-.msg{border:1px solid var(--line);padding:.5rem;margin-bottom:.4rem;white-space:pre-wrap}
-.msg.user{background:var(--alt)}
-[hidden]{display:none}
-#status{min-height:1.6em;font-weight:600}
+:root{--bg:#0b0f19;--surface:#111827;--surface-alt:#1f2937;--border:#374151;--primary:#4f46e5;--primary-hover:#4338ca;--text:#f3f4f6;--text-muted:#9ca3af;--danger:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+body{background:var(--bg);color:var(--text);height:100vh;display:flex;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit;background:none;border:none;outline:none}
+.app-layout{display:flex;width:100%;height:100%}
+.sidebar{width:280px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;transition:transform .3s;z-index:10}
+.main-chat{flex:1;display:flex;flex-direction:column;background:var(--bg);position:relative;height:100%}
+.header{padding:1rem;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.chat-box{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.msg{max-width:80%;padding:1rem;border-radius:12px;line-height:1.6;position:relative;animation:fadeIn .2s ease}
+.msg.user{background:var(--primary);align-self:flex-start;border-bottom-left-radius:2px}
+.msg.assistant{background:var(--surface-alt);border:1px solid var(--border);align-self:flex-end;border-bottom-right-radius:2px;width:100%;max-width:100%}
+.input-area{padding:1rem;background:var(--surface);border-top:1px solid var(--border);display:flex;flex-direction:column;gap:.75rem}
+.input-box{display:flex;gap:.5rem;align-items:flex-end;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:.5rem 1rem}
+textarea{flex:1;resize:none;max-height:150px;min-height:24px;padding:.5rem 0}
+.btn{background:var(--primary);color:#fff;padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:.5rem;transition:background .2s}
+.btn:hover{background:var(--primary-hover)}
+.btn-icon{padding:.5rem;border-radius:8px;cursor:pointer;background:var(--surface-alt);border:1px solid var(--border)}
+.btn-icon:hover{background:var(--border)}
+.controls-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.85rem}
+.controls-bar select{background:var(--surface-alt);border:1px solid var(--border);padding:.3rem .6rem;border-radius:6px}
+.sidebar-header{padding:1rem;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:.5rem}
+.conv-list{flex:1;overflow-y:auto;padding:.5rem;display:flex;flex-direction:column;gap:.25rem}
+.conv-item{padding:.75rem;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:var(--text-muted)}
+.conv-item:hover,.conv-item.active{background:var(--surface-alt);color:var(--text)}
+.auth-container{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100}
+.auth-card{background:var(--surface);border:1px solid var(--border);padding:2rem;border-radius:16px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:1rem}
+.auth-card input{background:var(--surface-alt);border:1px solid var(--border);padding:.75rem;border-radius:8px;width:100%}
+.error-banner{background:rgba(239,68,68,0.2);border:1px solid var(--danger);color:#fca5a5;padding:.75rem;border-radius:8px;font-size:.9rem}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 </style>
 </head>
 <body>
-<p id="status" role="status"></p>
-<div id="app">
-  <div id="chat"></div>
-  <textarea id="input" rows="3" placeholder="اكتب رسالتك"></textarea>
-  <button id="sendBtn">إرسال</button>
-  <div id="mine" hidden>
-  <select id="target"><option value="next_action">الخطوة التالية</option><option value="tasks">المهام</option><option value="decisions">القرارات</option><option value="objective">الهدف</option></select>
-  <button id="addBtn">أضف آخر رد</button>
-  <h3>الحالة</h3>
-  <label>الهدف<textarea id="objective"></textarea></label>
-  <label>القرارات<textarea id="decisions"></textarea></label>
-  <label>المهام<textarea id="tasks"></textarea></label>
-  <label>الخطوة التالية<textarea id="next_action"></textarea></label>
-  <button id="saveBtn">حفظ</button>
-  <button id="loadBtn">تحميل</button>
-  <button id="sqlBtn">نسخ SQL</button>
-  <button id="logoutBtn">خروج</button>
-  <textarea id="sql" rows="6" dir="ltr" hidden></textarea>
+
+<div id="authModal" class="auth-container" hidden>
+  <div class="auth-card">
+    <h2>تسجيل الدخول / إنشاء حساب</h2>
+    <div id="authError" class="error-banner" hidden></div>
+    <input type="email" id="authEmail" placeholder="البريد الإلكتروني">
+    <input type="password" id="authPassword" placeholder="كلمة المرور">
+    <div style="display:flex;gap:.5rem">
+      <button class="btn" style="flex:1" id="loginBtn">دخول</button>
+      <button class="btn" style="flex:1;background:var(--surface-alt);border:1px solid var(--border)" id="signupBtn">حساب جديد</button>
+    </div>
   </div>
 </div>
-<details id="auth"><summary>دخول صاحب التطبيق (للحفظ)</summary>
-  <input id="email" type="email" placeholder="الإيميل" dir="ltr">
-  <input id="password" type="password" placeholder="كلمة المرور" dir="ltr">
-  <button id="loginBtn">دخول</button>
-</details>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <button class="btn" id="newChatBtn">+ محادثة جديدة</button>
+      <input type="text" id="searchChat" placeholder="بحث في المحادثات…" style="background:var(--surface-alt);border:1px solid var(--border);padding:.4rem .8rem;border-radius:6px;width:100%">
+    </div>
+    <div class="conv-list" id="convList"></div>
+    <div style="padding:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <span id="userEmailDisplay" style="font-size:.8rem;color:var(--text-muted)"></span>
+      <button class="btn-icon" id="logoutBtn" title="خروج">🚪</button>
+    </div>
+  </aside>
+
+  <main class="main-chat">
+    <header class="header">
+      <h3 id="currentChatTitle">محادثة جديدة</h3>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn-icon" id="exportBtn" title="تصدير المحادثة">📥</button>
+      </div>
+    </header>
+
+    <div class="chat-box" id="chatBox"></div>
+
+    <div class="input-area">
+      <div class="controls-bar">
+        <label>القوة: 
+          <select id="effortLevel">
+            <option value="fast">سريع</option>
+            <option value="balanced" selected>متوازن</option>
+            <option value="deep">عميق/تحليلي</option>
+          </select>
+        </label>
+        <label>الأسلوب:
+          <select id="styleSelect" multiple style="height:28px">
+            <option value="practical" selected>عملي</option>
+            <option value="concise">مختصر</option>
+            <option value="creative">إبداعي</option>
+            <option value="friendly">ودود</option>
+          </select>
+        </label>
+        <button class="btn-icon" id="imageGenBtn" title="توليد صورة">🎨</button>
+        <label class="btn-icon" style="cursor:pointer" title="رفع صورة">📎<input type="file" id="imageUpload" accept="image/*" hidden></label>
+      </div>
+      <div id="imagePreviewContainer" hidden style="display:flex;gap:.5rem;align-items:center">
+        <img id="imagePreview" style="height:50px;border-radius:4px;border:1px solid var(--border)">
+        <button class="btn-icon" id="removeImageBtn" style="color:var(--danger)">✕</button>
+      </div>
+      <div class="input-box">
+        <textarea id="userInput" placeholder="اكتب رسالتك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
+        <button class="btn" id="sendBtn">إرسال</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const sb = supabase.createClient('https://btomgogghswckgpyjhvc.supabase.co',
-  'sb_publishable_uQXH-n6Voz4AVaWWZQKO4A_1ZHmjWS9');
-const $ = (id) => document.getElementById(id);
-const FIELDS = ['objective','decisions','tasks','next_action'];
-let messages = [], version = null, userId = null;
+const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const status = (t) => { $('status').textContent = t; };
-const readState = () => Object.fromEntries(FIELDS.map(f => [f, $(f).value]));
+let currentUser = null;
+let currentConvId = null;
+let conversations = [];
+let messages = [];
+let attachedImage = null;
 
-function render() {
-  $('chat').replaceChildren(...messages.map(m => {
-    const d = document.createElement('div');
-    d.className = 'msg ' + m.role; d.dir = 'auto'; d.textContent = m.content;
-    return d;
-  }));
-}
-function remember() {
-  if (!userId) return;
-  try { localStorage.setItem('chat:' + userId, JSON.stringify(messages.slice(-50))); } catch {}
-}
-async function showSession(session) {
-  const id = session?.user.id ?? null;
-  $('auth').hidden = !!id; $('mine').hidden = !id;
-  if (id === userId) return;
-  userId = id; version = null; messages = [];
-  FIELDS.forEach(f => $(f).value = ''); $('sql').value = ''; $('sql').hidden = true;
-  if (id) {
-    try { messages = JSON.parse(localStorage.getItem('chat:' + id)) || []; } catch {}
-    await loadState();
+const $ = id => document.getElementById(id);
+
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    $('authModal').hidden = false;
+  } else {
+    currentUser = session.user;
+    $('userEmailDisplay').textContent = currentUser.email;
+    await loadConversations();
   }
-  render();
 }
-async function login() {
-  const { error } = await sb.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
-  status(error ? 'فشل الدخول: ' + error.message : '');
-  $('password').value = '';
-}
-async function loadState() {
-  const { data, error } = await sb.from('sync_state').select('*').eq('id','global_state').maybeSingle();
-  if (error) return status('فشل التحميل: ' + error.message);
-  if (!data) return status('لا يوجد صف لك. شغل migration.sql وحدد المالك');
-  version = data.updated_at;
-  FIELDS.forEach(f => $(f).value = data[f] ?? '');
-  status('تم التحميل');
-}
-async function saveState() {
-  if (!version) return status('حمّل الحالة أولاً');
-  $('saveBtn').disabled = true;
-  const { data, error } = await sb.from('sync_state')
-    .update({ ...readState(), device: navigator.platform || 'web' })
-    .eq('id','global_state').eq('updated_at', version).select().maybeSingle();
-  $('saveBtn').disabled = false;
-  if (error) return status('فشل الحفظ: ' + error.message);
-  if (!data) return status('تغيرت البيانات من مكان آخر. انسخ تعديلك ثم اضغط تحميل');
-  version = data.updated_at;
-  status('تم الحفظ');
-}
-async function send() {
-  const text = $('input').value.trim();
-  if (!text || $('sendBtn').disabled) return;
-  const owner = userId;
-  $('sendBtn').disabled = true; status('جاري الرد…');
-  const next = [...messages, { role:'user', content:text }];
-  const { data, error } = await sb.functions.invoke('chat', { body: { messages: next, state: readState() } });
-  $('sendBtn').disabled = false;
-  if (owner !== userId) return;
-  if (error) {
-    const detail = await error.context?.json?.().catch(() => null);
-    return status(detail?.error || error.message);
+
+$('loginBtn').onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({ email: $('authEmail').value, password: $('authPassword').value });
+  if (error) { $('authError').textContent = error.message; $('authError').hidden = false; }
+  else location.reload();
+};
+
+$('signupBtn').onclick = async () => {
+  const { error } = await sb.auth.signUp({ email: $('authEmail').value, password: $('authPassword').value });
+  if (error) { $('authError').textContent = error.message; $('authError').hidden = false; }
+  else alert('تم الحرسال رابط التفعيل أو تم التسجيل بنجاح!');
+};
+
+$('logoutBtn').onclick = async () => {
+  await sb.auth.signOut();
+  location.reload();
+};
+
+async function loadConversations() {
+  const { data, error } = await sb.from('conversations').select('*').order('pinned', { ascending: false }).order('updated_at', { ascending: false });
+  if (!error) {
+    conversations = data || [];
+    renderConversations();
+    if (conversations.length > 0 && !currentConvId) selectConv(conversations[0].id);
+    else if (conversations.length === 0) createNewChat();
   }
-  messages = [...next, { role:'assistant', content:data.reply }];
-  $('input').value = ''; status(''); render(); remember();
 }
-function addReply() {
-  const last = messages.findLast(m => m.role === 'assistant');
-  if (!last) return status('لا يوجد رد');
-  const box = $($('target').value);
-  box.value = (box.value ? box.value + '\n' : '') + last.content;
-  status('أضيف. اضغط حفظ');
+
+function renderConversations(filter = '') {
+  const list = $('convList');
+  list.innerHTML = '';
+  conversations.filter(c => c.title.toLowerCase().includes(filter.toLowerCase())).forEach(c => {
+    const div = document.createElement('div');
+    div.className = `conv-item ${c.id === currentConvId ? 'active' : ''}`;
+    div.innerHTML = `<span>${c.pinned ? '📌 ' : ''}${c.title}</span>`;
+    div.onclick = () => selectConv(c.id);
+    list.appendChild(div);
+  });
 }
-async function copySql() {
-  const q = (v) => "'" + String(v).replaceAll("'", '’') + "'";
-  const cols = ['id','updated_at','device',...FIELDS];
-  const vals = [q('global_state'), 'now()', q(navigator.platform || 'web'), ...FIELDS.map(f => q($(f).value))];
-  const sql = `INSERT INTO sync_state (${cols.join(', ')})\nVALUES (${vals.join(', ')})\nON CONFLICT (id) DO UPDATE SET\n` +
-    cols.slice(1).map(c => `  ${c} = EXCLUDED.${c}`).join(',\n') + ';';
-  $('sql').value = sql; $('sql').hidden = false;
-  try { await navigator.clipboard.writeText(sql); status('تم النسخ'); }
-  catch { $('sql').select(); status('انسخ النص من المربع'); }
+
+async function createNewChat() {
+  const { data, error } = await sb.from('conversations').insert([{ user_id: currentUser.id, title: 'محادثة جديدة' }]).select().single();
+  if (!error) {
+    conversations.unshift(data);
+    selectConv(data.id);
+  }
 }
-$('loginBtn').onclick = login;
-$('sendBtn').onclick = send;
-$('addBtn').onclick = addReply;
-$('saveBtn').onclick = saveState;
-$('loadBtn').onclick = loadState;
-$('sqlBtn').onclick = copySql;
-$('logoutBtn').onclick = () => sb.auth.signOut({ scope: 'local' });
-sb.auth.onAuthStateChange((_e, s) => setTimeout(() => showSession(s), 0));
+
+async function selectConv(id) {
+  currentConvId = id;
+  const conv = conversations.find(c => c.id === id);
+  $('currentChatTitle').textContent = conv ? conv.title : 'محادثة';
+  renderConversations();
+  
+  const { data } = await sb.from('messages').select('*').eq('conversation_id', id).order('created_at', { ascending: true });
+  messages = data || [];
+  renderMessages();
+}
+
+function renderMessages() {
+  const box = $('chatBox');
+  box.innerHTML = '';
+  messages.forEach(m => {
+    const div = document.createElement('div');
+    div.className = `msg ${m.role}`;
+    div.textContent = m.content;
+    box.appendChild(div);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+$('newChatBtn').onclick = createNewChat;
+$('searchChat').oninput = e => renderConversations(e.target.value);
+
+$('imageUpload').onchange = e => {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      attachedImage = ev.target.result;
+      $('imagePreview').src = attachedImage;
+      $('imagePreviewContainer').hidden = false;
+    };
+    reader.readAsDataURL(file);
+  }
+};
+
+$('removeImageBtn').onclick = () => {
+  attachedImage = null;
+  $('imagePreviewContainer').hidden = true;
+  $('imageUpload').value = '';
+};
+
+$('userInput').onkeydown = e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+};
+
+$('sendBtn').onclick = sendMessage;
+
+async function sendMessage() {
+  const text = $('userInput').value.trim();
+  if ((!text && !attachedImage) || !currentConvId) return;
+
+  const effort = $('effortLevel').value;
+  const styles = Array.from($('styleSelect').selectedOptions).map(o => o.value);
+
+  const userMsgContent = text + (attachedImage ? ' [صورة مرفقة]' : '');
+  const userMsg = { conversation_id: currentConvId, role: 'user', content: userMsgContent };
+  
+  messages.push(userMsg);
+  renderMessages();
+  $('userInput').value = '';
+  
+  // حفظ رسالة المستخدم
+  await sb.from('messages').insert([userMsg]);
+
+  // إضافة رد وهمي مؤقت للتدفق (Stream simulation)
+  const assistantMsg = { conversation_id: currentConvId, role: 'assistant', content: 'جاري التفكير...' };
+  messages.push(assistantMsg);
+  renderMessages();
+
+  try {
+    // محاكاة استدعاء الخادم الآمن والرد المتدفق
+    setTimeout(async () => {
+      const reply = `أهلاً بك يا عبود. استلمت طلبك بقوة (${effort}) والأساليب المحددة (${styles.join(', ')}). كيف أقدر أساعدك أكثر؟`;
+      assistantMsg.content = reply;
+      renderMessages();
+      await sb.from('messages').insert([{ conversation_id: currentConvId, role: 'assistant', content: reply }]);
+    }, 1000);
+  } catch (err) {
+    assistantMsg.content = 'حدث خطأ تقني أثناء تنفيذ الطلب: ' + err.message;
+    renderMessages();
+  }
+}
+
+init();
 </script>
 </body>
 </html>
