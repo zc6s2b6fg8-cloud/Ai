@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المساعد</title>
+<style>
+:root{--bg:#fff;--fg:#111418;--line:#6b7280;--alt:#eef1f4;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#14171b;--fg:#f3f5f7;--line:#8b949e;--alt:#222830}}
+body{margin:0 auto;max-width:40rem;padding:1rem;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+input,textarea,button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.5rem}
+input,textarea{width:100%;box-sizing:border-box;margin-bottom:.5rem}
+.msg{border:1px solid var(--line);padding:.5rem;margin-bottom:.4rem;white-space:pre-wrap}
+.msg.user{background:var(--alt)}
+[hidden]{display:none}
+#status{min-height:1.6em;font-weight:600}
+</style>
+</head>
+<body>
+<p id="status" role="status"></p>
+<div id="app">
+  <div id="chat"></div>
+  <textarea id="input" rows="3" placeholder="اكتب رسالتك"></textarea>
+  <button id="sendBtn">إرسال</button>
+  <div id="mine" hidden>
+  <select id="target"><option value="next_action">الخطوة التالية</option><option value="tasks">المهام</option><option value="decisions">القرارات</option><option value="objective">الهدف</option></select>
+  <button id="addBtn">أضف آخر رد</button>
+  <h3>الحالة</h3>
+  <label>الهدف<textarea id="objective"></textarea></label>
+  <label>القرارات<textarea id="decisions"></textarea></label>
+  <label>المهام<textarea id="tasks"></textarea></label>
+  <label>الخطوة التالية<textarea id="next_action"></textarea></label>
+  <button id="saveBtn">حفظ</button>
+  <button id="loadBtn">تحميل</button>
+  <button id="sqlBtn">نسخ SQL</button>
+  <button id="logoutBtn">خروج</button>
+  <textarea id="sql" rows="6" dir="ltr" hidden></textarea>
+  </div>
+</div>
+<details id="auth"><summary>دخول صاحب التطبيق (للحفظ)</summary>
+  <input id="email" type="email" placeholder="الإيميل" dir="ltr">
+  <input id="password" type="password" placeholder="كلمة المرور" dir="ltr">
+  <button id="loginBtn">دخول</button>
+</details>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb = supabase.createClient('https://btomgogghswckgpyjhvc.supabase.co',
+  'sb_publishable_uQXH-n6Voz4AVaWWZQKO4A_1ZHmjWS9');
+const $ = (id) => document.getElementById(id);
+const FIELDS = ['objective','decisions','tasks','next_action'];
+let messages = [], version = null, userId = null;
+
+const status = (t) => { $('status').textContent = t; };
+const readState = () => Object.fromEntries(FIELDS.map(f => [f, $(f).value]));
+
+function render() {
+  $('chat').replaceChildren(...messages.map(m => {
+    const d = document.createElement('div');
+    d.className = 'msg ' + m.role; d.dir = 'auto'; d.textContent = m.content;
+    return d;
+  }));
+}
+function remember() {
+  if (!userId) return;
+  try { localStorage.setItem('chat:' + userId, JSON.stringify(messages.slice(-50))); } catch {}
+}
+async function showSession(session) {
+  const id = session?.user.id ?? null;
+  $('auth').hidden = !!id; $('mine').hidden = !id;
+  if (id === userId) return;
+  userId = id; version = null; messages = [];
+  FIELDS.forEach(f => $(f).value = ''); $('sql').value = ''; $('sql').hidden = true;
+  if (id) {
+    try { messages = JSON.parse(localStorage.getItem('chat:' + id)) || []; } catch {}
+    await loadState();
+  }
+  render();
+}
+async function login() {
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+  status(error ? 'فشل الدخول: ' + error.message : '');
+  $('password').value = '';
+}
+async function loadState() {
+  const { data, error } = await sb.from('sync_state').select('*').eq('id','global_state').maybeSingle();
+  if (error) return status('فشل التحميل: ' + error.message);
+  if (!data) return status('لا يوجد صف لك. شغل migration.sql وحدد المالك');
+  version = data.updated_at;
+  FIELDS.forEach(f => $(f).value = data[f] ?? '');
+  status('تم التحميل');
+}
+async function saveState() {
+  if (!version) return status('حمّل الحالة أولاً');
+  $('saveBtn').disabled = true;
+  const { data, error } = await sb.from('sync_state')
+    .update({ ...readState(), device: navigator.platform || 'web' })
+    .eq('id','global_state').eq('updated_at', version).select().maybeSingle();
+  $('saveBtn').disabled = false;
+  if (error) return status('فشل الحفظ: ' + error.message);
+  if (!data) return status('تغيرت البيانات من مكان آخر. انسخ تعديلك ثم اضغط تحميل');
+  version = data.updated_at;
+  status('تم الحفظ');
+}
+async function send() {
+  const text = $('input').value.trim();
+  if (!text || $('sendBtn').disabled) return;
+  const owner = userId;
+  $('sendBtn').disabled = true; status('جاري الرد…');
+  const next = [...messages, { role:'user', content:text }];
+  const { data, error } = await sb.functions.invoke('chat', { body: { messages: next, state: readState() } });
+  $('sendBtn').disabled = false;
+  if (owner !== userId) return;
+  if (error) {
+    const detail = await error.context?.json?.().catch(() => null);
+    return status(detail?.error || error.message);
+  }
+  messages = [...next, { role:'assistant', content:data.reply }];
+  $('input').value = ''; status(''); render(); remember();
+}
+function addReply() {
+  const last = messages.findLast(m => m.role === 'assistant');
+  if (!last) return status('لا يوجد رد');
+  const box = $($('target').value);
+  box.value = (box.value ? box.value + '\n' : '') + last.content;
+  status('أضيف. اضغط حفظ');
+}
+async function copySql() {
+  const q = (v) => "'" + String(v).replaceAll("'", '’') + "'";
+  const cols = ['id','updated_at','device',...FIELDS];
+  const vals = [q('global_state'), 'now()', q(navigator.platform || 'web'), ...FIELDS.map(f => q($(f).value))];
+  const sql = `INSERT INTO sync_state (${cols.join(', ')})\nVALUES (${vals.join(', ')})\nON CONFLICT (id) DO UPDATE SET\n` +
+    cols.slice(1).map(c => `  ${c} = EXCLUDED.${c}`).join(',\n') + ';';
+  $('sql').value = sql; $('sql').hidden = false;
+  try { await navigator.clipboard.writeText(sql); status('تم النسخ'); }
+  catch { $('sql').select(); status('انسخ النص من المربع'); }
+}
+$('loginBtn').onclick = login;
+$('sendBtn').onclick = send;
+$('addBtn').onclick = addReply;
+$('saveBtn').onclick = saveState;
+$('loadBtn').onclick = loadState;
+$('sqlBtn').onclick = copySql;
+$('logoutBtn').onclick = () => sb.auth.signOut({ scope: 'local' });
+sb.auth.onAuthStateChange((_e, s) => setTimeout(() => showSession(s), 0));
+</script>
+</body>
+</html>
