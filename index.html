@@ -21,83 +21,79 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; overflow: hidden; animation: fadeIn .5s cubic-bezier(0.16, 1, 0.3, 1); }
+body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; overflow: hidden; }
 button, input, textarea { font: inherit; color: inherit; background: none; border: 0; }
-button { cursor: pointer; transition: transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s ease, opacity .2s ease; }
+button { cursor: pointer; transition: transform .15s ease, background .2s ease; }
 button:active { transform: scale(0.96); }
 :focus-visible { outline: 2px solid var(--accent); }
 i { font-style: normal; }
 
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes slideIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
-
-.box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: .75rem 1rem; width: 100%; transition: border-color .25s, box-shadow .25s; }
-.box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(235, 188, 186, 0.15); }
-#auth { margin: auto; width: min(24rem, 92vw); display: flex; flex-direction: column; gap: 1rem; text-align: center; background: var(--surface); padding: 2.5rem 2rem; border-radius: 24px; border: 1px solid var(--border); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); animation: slideIn .4s cubic-bezier(0.16, 1, 0.3, 1); }
-#go { background: var(--accent); color: var(--bg); font-weight: 700; border-radius: 14px; }
-#go:hover { background: var(--accent-2); }
-#mode { color: var(--muted); font-size: .9rem; transition: color .2s; }
-#mode:hover { color: var(--text); }
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .6rem .8rem; width: 100%; }
+#auth { margin: auto; width: min(23rem, 92vw); display: flex; flex-direction: column; gap: .9rem; text-align: center; background: var(--surface); padding: 2rem; border-radius: 20px; border: 1px solid var(--border); }
+#go { background: var(--accent); color: var(--bg); font-weight: 700; border-radius: 12px; }
+#mode { color: var(--muted); font-size: .88rem; }
 
 #app { display: flex; width: 100%; height: 100%; position: relative; }
-.sidebar { width: 310px; background: #14121d; border-inline-end: 1px solid var(--border); display: flex; flex-direction: column; padding: .9rem; gap: .7rem; position: absolute; inset-block: 0; right: -310px; z-index: 20; transition: right .35s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 5px 0 25px rgba(0,0,0,0.5); }
+.sidebar { width: 300px; background: #14121d; border-inline-end: 1px solid var(--border); display: flex; flex-direction: column; padding: .8rem; gap: .6rem; position: absolute; inset-block: 0; right: -300px; z-index: 20; transition: right .3s ease; }
 .sidebar.open { right: 0; }
-.list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 1rem; }
-.list::-webkit-scrollbar { width: 4px; }
-.list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-bottom: .5rem; }
+.list::-webkit-scrollbar { width: 3px; }
+.list::-webkit-scrollbar-thumb { background: var(--border); }
 
-.item { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .65rem .8rem; gap: 4px; color: var(--muted); font-size: .88rem; transition: background .2s, border-color .2s, color .2s; animation: fadeIn .3s ease; cursor: pointer; }
+.item { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .55rem .7rem; gap: 3px; color: var(--muted); font-size: .85rem; cursor: pointer; }
 .item.active, .item:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
 .item-header { display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: var(--text); }
-.item-actions { display: flex; gap: 6px; opacity: 0; transition: opacity .2s; }
+.item-actions { display: flex; gap: 4px; opacity: 0; transition: opacity .2s; }
 .item:hover .item-actions, .item.active .item-actions { opacity: 1; }
-.item-snippet { font-size: .73rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-snippet { font-size: .7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.user-card { display: flex; align-items: center; gap: .7rem; padding: .7rem; background: var(--surface); border-radius: 14px; border: 1px solid var(--border); margin-top: auto; }
-.avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
-.user-info { flex: 1; overflow: hidden; font-size: .82rem; }
+.user-card { display: flex; align-items: center; gap: .6rem; padding: .6rem; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); margin-top: auto; }
+.avatar { width: 35px; height: 35px; border-radius: 50%; background: var(--accent); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+.user-info { flex: 1; overflow: hidden; font-size: .8rem; }
 .user-info div:first-child { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.user-info div:last-child { color: var(--muted); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info div:last-child { color: var(--muted); font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
-header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-content: space-between; font-weight: 600; border-bottom: 1px solid var(--border); background: var(--surface); }
-.chat { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.2rem; max-width: 900px; width: 100%; margin: 0 auto; scroll-behavior: smooth; }
-.welcome { margin: auto; text-align: center; font-size: 1.6rem; font-weight: 700; color: var(--text); animation: fadeIn .6s ease; padding: 1rem; }
-.msg { line-height: 1.7; overflow-wrap: anywhere; position: relative; animation: fadeIn .3s cubic-bezier(0.16, 1, 0.3, 1); font-size: .95rem; }
-.msg.user { background: var(--alt); align-self: flex-start; max-width: 88%; padding: .9rem 1.1rem; border-radius: 16px; white-space: pre-wrap; border: 1px solid var(--border); }
-.msg.assistant { align-self: stretch; width: 100%; padding: .4rem 0; }
-.msg img { display: block; max-width: min(100%, 20rem); border-radius: 12px; margin-top: .5rem; }
-.msg pre { direction: ltr; overflow: auto; background: #0f0e17; padding: 1rem; border-radius: 12px; border: 1px solid var(--border); margin: .8rem 0; }
+header { padding: .7rem 1rem; display: flex; align-items: center; justify-content: space-between; font-weight: 600; border-bottom: 1px solid var(--border); background: var(--surface); }
+.chat { flex: 1; overflow-y: auto; padding: 1.2rem; display: flex; flex-direction: column; gap: 1rem; max-width: 850px; width: 100%; margin: 0 auto; scroll-behavior: smooth; }
+.welcome { margin: auto; text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--text); padding: 1rem; }
+.msg { line-height: 1.6; overflow-wrap: anywhere; position: relative; font-size: .92rem; }
+.msg.user { background: var(--alt); align-self: flex-start; max-width: 88%; padding: .8rem 1rem; border-radius: 14px; white-space: pre-wrap; border: 1px solid var(--border); }
+.msg.assistant { align-self: stretch; width: 100%; padding: .3rem 0; }
+.msg img { display: block; max-width: min(100%, 18rem); border-radius: 10px; margin-top: .4rem; }
+.msg pre { direction: ltr; overflow: auto; background: #0f0e17; padding: .8rem; border-radius: 10px; border: 1px solid var(--border); margin: .6rem 0; }
 
-.msg-meta { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; font-size: .75rem; color: var(--muted); }
-.act { font-size: .75rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: .3rem .7rem; border-radius: 10px; transition: all .2s ease; cursor: pointer; }
+.msg-meta { display: flex; align-items: center; gap: .5rem; margin-top: .4rem; font-size: .72rem; color: var(--muted); }
+.act { font-size: .72rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: .25rem .6rem; border-radius: 8px; cursor: pointer; }
 .act:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
 
-.foot { padding: .8rem 1.2rem; max-width: 900px; width: 100%; margin: 0 auto; }
-.input { display: flex; gap: .5rem; align-items: flex-end; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: .5rem .7rem; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: border-color .25s, box-shadow .25s; }
-.input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(235, 188, 186, 0.1); }
-textarea { flex: 1; resize: none; min-height: 36px; max-height: 140px; outline: 0; padding-top: 6px; font-size: .95rem; }
-.icon { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s ease; }
+.foot { padding: .7rem 1rem; max-width: 850px; width: 100%; margin: 0 auto; }
+.input { display: flex; gap: .5rem; align-items: flex-end; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: .5rem .7rem; position: relative; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+textarea { flex: 1; resize: none; min-height: 34px; max-height: 130px; outline: 0; padding-top: 5px; font-size: .92rem; }
+.icon { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 #send { background: var(--accent); color: var(--bg); }
 #send:hover { background: var(--accent-2); }
 #stop { background: var(--danger); color: #fff; }
 
-.menu { position: absolute; bottom: 100%; right: 0; margin-bottom: 12px; width: 250px; max-height: 60vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 8px; z-index: 30; box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
-.menu button, .menu summary { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; padding: 10px 12px; font-size: .85rem; border-radius: 12px; cursor: pointer; transition: background .2s, color .2s; }
-.menu button:hover, .menu summary:hover { background: var(--alt); color: var(--text); }
+/* قائمة الزائد المجدولة (العناصر الأربعة) */
+.menu { position: absolute; bottom: 100%; right: 0; margin-bottom: 10px; width: 220px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 6px; z-index: 30; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 4px; }
+.menu-section { display: flex; flex-direction: column; gap: 2px; }
+.menu-header { font-size: .75rem; color: var(--muted); padding: 4px 8px; font-weight: 700; }
+.menu button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: start; padding: 8px 10px; font-size: .82rem; border-radius: 8px; cursor: pointer; }
+.menu button:hover { background: var(--alt); color: var(--text); }
 .menu .on { font-weight: 700; color: var(--accent); background: rgba(235, 188, 186, 0.1); }
 
-#previewBox { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; background: var(--surface); padding: .5rem 1rem; border-radius: 12px; width: max-content; border: 1px solid var(--border); }
-#preview { height: 42px; border-radius: 8px; object-fit: cover; }
+#previewBox { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; background: var(--surface); padding: .4rem .8rem; border-radius: 10px; width: max-content; border: 1px solid var(--border); }
+#preview { height: 38px; border-radius: 6px; object-fit: cover; }
 
-#modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(5px); }
-.modal-content { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; width: min(650px, 100%); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
-.modal-header { padding: 1.2rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
-.modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+#modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(4px); }
+.modal-content { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; width: min(600px, 100%); max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
+.modal-header { padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.modal-body { padding: 1.2rem; overflow-y: auto; flex: 1; }
 
-#note { position: fixed; top: 15px; inset-inline: 0; margin: auto; width: max-content; max-width: 90%; background: var(--danger); color: #fff; padding: .6rem 1.2rem; border-radius: 14px; z-index: 70; font-size: .88rem; box-shadow: 0 8px 25px rgba(0,0,0,0.4); text-align: center; }
+#note { position: fixed; top: 12px; inset-inline: 0; margin: auto; width: max-content; max-width: 90%; background: var(--danger); color: #fff; padding: .5rem 1rem; border-radius: 10px; z-index: 70; font-size: .85rem; text-align: center; }
 #note.info { background: var(--alt); border: 1px solid var(--border); color: var(--text); }
-#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 15; backdrop-filter: blur(3px); }
+#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 15; backdrop-filter: blur(2px); }
 
 @media(min-width: 768px) {
   .sidebar { position: relative; right: 0; }
@@ -120,9 +116,9 @@ textarea { flex: 1; resize: none; min-height: 36px; max-height: 140px; outline: 
 <div id="app" hidden>
   <div id="overlay" hidden></div>
   <aside class="sidebar" id="sidebar">
-    <button class="box" id="newBtn" style="background:var(--alt);font-weight:700;"><i class="fa-solid fa-plus"></i> محادثة جديدة <span style="float:left;font-size:.7rem;color:var(--muted)">Ctrl+N</span></button>
+    <button class="box" id="newBtn" style="background:var(--alt);font-weight:700;"><i class="fa-solid fa-plus"></i> محادثة جديدة <span style="float:left;font-size:.65rem;color:var(--muted)">Ctrl+N</span></button>
     <div style="position:relative">
-      <input class="box" id="search" placeholder="ابحث بالعنوان أو محتوى الرسائل (مثل: كيك)...">
+      <input class="box" id="search" placeholder="بحث في العنوان أو المحتوى...">
     </div>
     <div class="list" id="list"></div>
     <div class="user-card" id="userCard">
@@ -153,20 +149,34 @@ textarea { flex: 1; resize: none; min-height: 36px; max-height: 140px; outline: 
         <button class="icon" id="removeImg" title="إزالة الصورة"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="input">
+        <!-- القائمة المنسدلة للزر + المحدثة بالعناصر الأربعة مع إغلاق التلقائي -->
         <div class="menu" id="menu" hidden>
-          <button id="upload" type="button"><i class="fa-solid fa-image" style="color:var(--accent)"></i> رفع صورة</button>
-          <details id="effortDetails">
-            <summary><i class="fa-solid fa-gauge-high" style="color:var(--accent)"></i> مستوى الأداء</summary>
+          <div class="menu-section">
+            <button id="btnCamera" type="button"><i class="fa-solid fa-camera" style="color:var(--accent)"></i> 1. كاميرا</button>
+            <button id="btnImage" type="button"><i class="fa-solid fa-image" style="color:var(--accent)"></i> 2. صورة</button>
+          </div>
+          <div style="height:1px;background:var(--border);margin:2px 0;"></div>
+          <div class="menu-section">
+            <div class="menu-header">3. السرعة</div>
             <button data-effort="fast" type="button">سريع</button>
             <button data-effort="balanced" class="on" type="button">متوازن وعملي</button>
             <button data-effort="deep" type="button">عميق وتفصيلي</button>
-          </details>
+          </div>
+          <div style="height:1px;background:var(--border);margin:2px 0;"></div>
+          <div class="menu-section">
+            <div class="menu-header">4. الشخصية (الأسلوب)</div>
+            <button data-style="عملي" class="on" type="button">عملي</button>
+            <button data-style="مختصر" type="button">مختصر</button>
+            <button data-style="إبداعي" type="button">إبداعي</button>
+            <button data-style="ودود" type="button">ودود</button>
+          </div>
         </div>
         <button class="icon" id="plus" type="button" title="الخيارات"><i class="fa-solid fa-plus"></i></button>
-        <textarea id="input" rows="1" placeholder="اسأل عن أي شيء..."></textarea>
+        <textarea id="input" rows="1" placeholder="اسأل عن أي شيء يا عبود..."></textarea>
         <button class="icon" id="send" type="button" title="إرسال"><i class="fa-solid fa-arrow-up"></i></button>
       </div>
       <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
     </div>
   </main>
 </div>
@@ -191,7 +201,7 @@ const sb = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
 
 let user = null, chats = [], msgs = [], current = null, file = null, editing = null, busy = false, signup = false;
-let effort = 'balanced', abortController = null, urlCache = new Map();
+let effort = 'balanced', stylePicked = 'عملي', abortController = null, urlCache = new Map();
 let chatMessagesCache = {};
 
 const note = (t = '', info = false) => { $('note').textContent = t; $('note').hidden = !t; $('note').className = info ? 'info' : ''; };
@@ -199,7 +209,7 @@ const ok = ({ data, error }) => { if (error) throw new Error(error.message); ret
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
 async function run(fn) {
-  if (busy && !abortController) return note('انتظر انتهاء العملية الحالية', true);
+  if (busy && !abortController) return note('انتظر انتهاء العملية', true);
   busy = true; note();
   try { await fn(); } catch (e) { if (e.name !== 'AbortError') note('خطأ: ' + e.message); } finally { busy = false; }
 }
@@ -252,7 +262,7 @@ function drawChats() {
 
   const nodes = [];
   if (pinned.length) {
-    nodes.push(el('div', { style: 'font-size:.72rem;color:var(--muted);padding:2px 6px;' }, 'المثبتة'));
+    nodes.push(el('div', { style: 'font-size:.7rem;color:var(--muted);padding:2px 4px;' }, 'المثبتة'));
     nodes.push(...pinned.map(c => createItem(c, true)));
   }
   nodes.push(...unpinned.map(c => createItem(c, false)));
@@ -296,7 +306,7 @@ async function getCachedUrl(path) {
 
 async function draw() {
   if (!msgs.length) {
-    const name = user?.user_metadata?.name || 'صديقي';
+    const name = user?.user_metadata?.name || 'عبود';
     return $('chat').replaceChildren(el('div', { className: 'welcome', textContent: `كيف أقدر أساعدك اليوم يا ${name}؟` }));
   }
   
@@ -317,14 +327,14 @@ async function draw() {
     if (m.role === 'user') {
       meta.append(el('button', { className: 'act', textContent: 'تعديل', onclick: () => { editing = i; $('input').value = m.content; $('input').focus(); } }));
     } else {
-      meta.append(el('button', { className: 'act', textContent: 'نسخ', onclick: () => run(async () => { await navigator.clipboard.writeText(m.content); note('تم نسخ النص', true); }) }));
+      meta.append(el('button', { className: 'act', textContent: 'نسخ', onclick: () => run(async () => { await navigator.clipboard.writeText(m.content); note('تم النسخ', true); }) }));
     }
     node.append(meta);
     return node;
   }));
 
   if (msgs.at(-1)?.role === 'user') {
-    nodes.push(el('button', { className: 'act', style: 'padding:.5rem 1rem;', textContent: 'إعادة المحاولة', onclick: () => run(reply) }));
+    nodes.push(el('button', { className: 'act', style: 'padding:.4rem .8rem;', textContent: 'إعادة المحاولة', onclick: () => run(reply) }));
   }
   $('chat').replaceChildren(...nodes);
   $('chat').scrollTop = $('chat').scrollHeight;
@@ -358,7 +368,7 @@ async function reply() {
     const { data: { session } } = await sb.auth.getSession();
     const r = await fetch(URL_ + '/functions/v1/ai', {
       method: 'POST',
-      body: JSON.stringify({ mode: 'chat', chatId: current, effort }),
+      body: JSON.stringify({ mode: 'chat', chatId: current, effort, styles: [{ name: stylePicked, weight: 3 }] }),
       headers: { apikey: KEY, Authorization: 'Bearer ' + session?.access_token, 'Content-Type': 'application/json' },
       signal: abortController.signal
     });
@@ -385,16 +395,14 @@ async function reply() {
       $('chat').scrollTop = $('chat').scrollHeight;
     }
     
-    if (!text) throw new Error('رد فارغ من الخادم');
+    if (!text) throw new Error('رد فارغ');
     await addMessage('assistant', text);
     
-    // توليد عنوان ذكي مبني على السياق ومحتوى المحادثة وليس فقط الكلمة الأولى
     if (msgs.length <= 4) {
       const fullContext = msgs.map(m => m.content).join(' ').toLowerCase();
       let smartTitle = 'محادثة جديدة';
-      if (fullContext.includes('كيك') || fullContext.includes('حلويات') || fullContext.includes('طبخ')) smartTitle = 'وصفات الكيك والحلويات';
-      else if (fullContext.includes('برمجة') || fullContext.includes('كود') || fullContext.includes('html')) smartTitle = 'استفسار برمجي وتقني';
-      else if (fullContext.includes('تصميم') || fullContext.includes('واجهة')) smartTitle = 'تصميم واجهات المستخدم';
+      if (fullContext.includes('كيك') || fullContext.includes('حلويات')) smartTitle = 'وصفات الكيك';
+      else if (fullContext.includes('برمجة') || fullContext.includes('كود')) smartTitle = 'استفسار برمجي';
       else {
         const firstUser = msgs.find(m => m.role === 'user')?.content || '';
         smartTitle = firstUser.length > 20 ? firstUser.slice(0, 20) + '...' : firstUser;
@@ -457,8 +465,8 @@ async function send() {
 }
 
 function setFile(f) {
-  if (f && f.size > 5 * 1024 * 1024) { note('حد الصورة الأقصى 5 ميجابايت'); f = null; }
-  file = f; $('file').value = ''; $('previewBox').hidden = !f;
+  if (f && f.size > 5 * 1024 * 1024) { note('حد الصورة 5 ميجابايت'); f = null; }
+  file = f; $('file').value = ''; $('camFile').value = ''; $('previewBox').hidden = !f;
   if (f) $('preview').src = URL.createObjectURL(f);
 }
 
@@ -474,7 +482,7 @@ $('auth').onsubmit = e => { e.preventDefault(); run(async () => {
     ? sb.auth.signUp({ email, password, options: { data: { name: $('name').value.trim() } } })
     : sb.auth.signInWithPassword({ email, password })));
   $('password').value = '';
-  if (signup && !data.session) note('تحقق من بريدك الإلكتروني لتأكيد الحساب', true);
+  if (signup && !data.session) note('تحقق من بريدك الإلكتروني', true);
 }); };
 
 $('logout').onclick = () => run(async () => ok(await sb.auth.signOut({ scope: 'local' })));
@@ -482,17 +490,34 @@ $('newBtn').onclick = () => run(async () => { reset(); drawChats(); await draw()
 $('search').oninput = drawChats;
 $('menuBtn').onclick = () => sidebar(true);
 $('overlay').onclick = () => sidebar(false);
+
+// زر + وقائمة العناصر الأربعة (كاميرا، صورة، السرعة، الشخصية) مع الإغلاق التلقائي الفوري
 $('plus').onclick = e => { e.stopPropagation(); $('menu').hidden = !$('menu').hidden; };
 $('menu').onclick = e => e.stopPropagation();
 document.addEventListener('click', () => { $('menu').hidden = true; });
-$('upload').onclick = () => { $('menu').hidden = true; $('file').click(); };
 
+// 1. كاميرا
+$('btnCamera').onclick = () => { $('menu').hidden = true; $('camFile').click(); };
+$('camFile').onchange = () => setFile($('camFile').files[0]);
+
+// 2. صورة
+$('btnImage').onclick = () => { $('menu').hidden = true; $('file').click(); };
+$('file').onchange = () => setFile($('file').files[0]);
+
+// 3. السرعة
 document.querySelectorAll('[data-effort]').forEach(b => b.onclick = () => {
   effort = b.dataset.effort;
   document.querySelectorAll('[data-effort]').forEach(x => x.classList.toggle('on', x === b));
+  $('menu').hidden = true;
 });
 
-$('file').onchange = () => setFile($('file').files[0]);
+// 4. الشخصية
+document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => {
+  stylePicked = b.dataset.style;
+  document.querySelectorAll('[data-style]').forEach(x => x.classList.toggle('on', x === b));
+  $('menu').hidden = true;
+});
+
 $('removeImg').onclick = () => setFile(null);
 document.addEventListener('click', e => { if (e.target.id === 'send' || e.target.closest('#send')) run(send); if (e.target.id === 'stop' || e.target.closest('#stop')) run(send); });
 
@@ -507,7 +532,7 @@ document.addEventListener('keydown', e => {
 });
 
 $('exportBtn').onclick = () => {
-  if (!msgs.length) return note('لا توجد محادثة للتصدير', true);
+  if (!msgs.length) return note('ما فيه محادثة للتصدير', true);
   const blob = new Blob([JSON.stringify(msgs, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -515,12 +540,12 @@ $('exportBtn').onclick = () => {
   document.body.appendChild(a); a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  note('تم تصدير المحادثة بنجاح', true);
+  note('تم التصدير', true);
 };
 
 $('previewModalBtn').onclick = () => {
   if (!msgs.length) return note('المحادثة فارغة', true);
-  const html = msgs.map(m => `<div style="margin-bottom:1rem;padding:.8rem;background:var(--alt);border-radius:12px"><strong>${m.role}:</strong><div>${m.content}</div></div>`).join('');
+  const html = msgs.map(m => `<div style="margin-bottom:.8rem;padding:.7rem;background:var(--alt);border-radius:10px"><strong>${m.role}:</strong><div>${m.content}</div></div>`).join('');
   $('modalBody').innerHTML = DOMPurify.sanitize(html);
   $('modal').hidden = false;
 };
@@ -543,4 +568,3 @@ sb.auth.onAuthStateChange((_e, session) => setTimeout(async () => {
 </script>
 </body>
 </html>
-
