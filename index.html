@@ -19,16 +19,16 @@
   --danger: #eb6f92;
   color-scheme: dark;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; overflow: hidden; animation: fadeIn .5s cubic-bezier(0.16, 1, 0.3, 1); }
 button, input, textarea { font: inherit; color: inherit; background: none; border: 0; }
 button { cursor: pointer; transition: transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s ease, opacity .2s ease; }
-button:active { transform: scale(0.95); }
+button:active { transform: scale(0.96); }
 :focus-visible { outline: 2px solid var(--accent); }
 i { font-style: normal; }
 
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes slideIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
 
 .box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: .75rem 1rem; width: 100%; transition: border-color .25s, box-shadow .25s; }
@@ -40,64 +40,64 @@ i { font-style: normal; }
 #mode:hover { color: var(--text); }
 
 #app { display: flex; width: 100%; height: 100%; position: relative; }
-.sidebar { width: 300px; background: #14121d; border-inline-end: 1px solid var(--border); display: flex; flex-direction: column; padding: 1rem; gap: .8rem; position: absolute; inset-block: 0; right: -300px; z-index: 20; transition: right .35s cubic-bezier(0.4, 0, 0.2, 1); }
+.sidebar { width: 310px; background: #14121d; border-inline-end: 1px solid var(--border); display: flex; flex-direction: column; padding: .9rem; gap: .7rem; position: absolute; inset-block: 0; right: -310px; z-index: 20; transition: right .35s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 5px 0 25px rgba(0,0,0,0.5); }
 .sidebar.open { right: 0; }
-.list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-.item { display: flex; align-items: center; border-radius: 12px; color: var(--muted); font-size: .9rem; transition: background .2s, color .2s, transform .2s; animation: fadeIn .3s ease; }
-.item.active, .item:hover { background: var(--alt); color: var(--text); }
-.item button { padding: .65rem; }
-.item button:first-child { flex: 1; text-align: start; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 1rem; }
+.list::-webkit-scrollbar { width: 4px; }
+.list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
-.user-card { display: flex; align-items: center; gap: .8rem; padding: .8rem; background: var(--surface); border-radius: 14px; border: 1px solid var(--border); margin-top: auto; }
-.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
-.user-info { flex: 1; overflow: hidden; font-size: .85rem; }
+.item { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .65rem .8rem; gap: 4px; color: var(--muted); font-size: .88rem; transition: background .2s, border-color .2s, color .2s; animation: fadeIn .3s ease; cursor: pointer; }
+.item.active, .item:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
+.item-header { display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: var(--text); }
+.item-actions { display: flex; gap: 6px; opacity: 0; transition: opacity .2s; }
+.item:hover .item-actions, .item.active .item-actions { opacity: 1; }
+.item-snippet { font-size: .73rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.user-card { display: flex; align-items: center; gap: .7rem; padding: .7rem; background: var(--surface); border-radius: 14px; border: 1px solid var(--border); margin-top: auto; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+.user-info { flex: 1; overflow: hidden; font-size: .82rem; }
 .user-info div:first-child { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.user-info div:last-child { color: var(--muted); font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info div:last-child { color: var(--muted); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
-header { padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; font-weight: 600; border-bottom: 1px solid var(--border); background: var(--surface); }
-.chat { flex: 1; overflow-y: auto; padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem; max-width: 900px; width: 100%; margin: 0 auto; scroll-behavior: smooth; }
-.welcome { margin: auto; text-align: center; font-size: 1.8rem; font-weight: 700; color: var(--text); animation: fadeIn .6s ease; }
-.msg { line-height: 1.7; overflow-wrap: anywhere; position: relative; animation: fadeIn .3s cubic-bezier(0.16, 1, 0.3, 1); }
-.msg.user { background: var(--alt); align-self: flex-start; max-width: 85%; padding: 1rem 1.2rem; border-radius: 16px; white-space: pre-wrap; border: 1px solid var(--border); }
-.msg.assistant { align-self: stretch; width: 100%; padding: .5rem 0; }
-.msg img { display: block; max-width: min(100%, 22rem); border-radius: 12px; margin-top: .5rem; }
+header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-content: space-between; font-weight: 600; border-bottom: 1px solid var(--border); background: var(--surface); }
+.chat { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.2rem; max-width: 900px; width: 100%; margin: 0 auto; scroll-behavior: smooth; }
+.welcome { margin: auto; text-align: center; font-size: 1.6rem; font-weight: 700; color: var(--text); animation: fadeIn .6s ease; padding: 1rem; }
+.msg { line-height: 1.7; overflow-wrap: anywhere; position: relative; animation: fadeIn .3s cubic-bezier(0.16, 1, 0.3, 1); font-size: .95rem; }
+.msg.user { background: var(--alt); align-self: flex-start; max-width: 88%; padding: .9rem 1.1rem; border-radius: 16px; white-space: pre-wrap; border: 1px solid var(--border); }
+.msg.assistant { align-self: stretch; width: 100%; padding: .4rem 0; }
+.msg img { display: block; max-width: min(100%, 20rem); border-radius: 12px; margin-top: .5rem; }
 .msg pre { direction: ltr; overflow: auto; background: #0f0e17; padding: 1rem; border-radius: 12px; border: 1px solid var(--border); margin: .8rem 0; }
-.msg table { width: 100%; border-collapse: collapse; margin: .8rem 0; font-size: .9rem; display: block; overflow-x: auto; }
-.msg th, .msg td { border: 1px solid var(--border); padding: .6rem 1rem; text-align: start; }
-.msg th { background: var(--alt); position: sticky; top: 0; }
-.msg tr:nth-child(even) { background: rgba(38, 35, 58, 0.3); }
 
-.msg-meta { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; font-size: .75rem; color: var(--muted); }
-.act { font-size: .75rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: .3rem .8rem; border-radius: 10px; transition: all .2s ease; }
+.msg-meta { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; font-size: .75rem; color: var(--muted); }
+.act { font-size: .75rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: .3rem .7rem; border-radius: 10px; transition: all .2s ease; cursor: pointer; }
 .act:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
 
-.foot { padding: 1rem 1.5rem; max-width: 900px; width: 100%; margin: 0 auto; }
-.input { display: flex; gap: .6rem; align-items: flex-end; background: var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: .6rem .8rem; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: border-color .25s, box-shadow .25s; }
+.foot { padding: .8rem 1.2rem; max-width: 900px; width: 100%; margin: 0 auto; }
+.input { display: flex; gap: .5rem; align-items: flex-end; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: .5rem .7rem; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: border-color .25s, box-shadow .25s; }
 .input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(235, 188, 186, 0.1); }
-textarea { flex: 1; resize: none; min-height: 36px; max-height: 150px; outline: 0; padding-top: 6px; }
+textarea { flex: 1; resize: none; min-height: 36px; max-height: 140px; outline: 0; padding-top: 6px; font-size: .95rem; }
 .icon { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s ease; }
 #send { background: var(--accent); color: var(--bg); }
 #send:hover { background: var(--accent-2); }
 #stop { background: var(--danger); color: #fff; }
 
-.menu { position: absolute; bottom: 100%; right: 0; margin-bottom: 12px; width: 260px; max-height: 60vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 8px; z-index: 30; box-shadow: 0 15px 35px rgba(0,0,0,0.5); animation: slideIn .25s cubic-bezier(0.16, 1, 0.3, 1); }
+.menu { position: absolute; bottom: 100%; right: 0; margin-bottom: 12px; width: 250px; max-height: 60vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 8px; z-index: 30; box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
 .menu button, .menu summary { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; padding: 10px 12px; font-size: .85rem; border-radius: 12px; cursor: pointer; transition: background .2s, color .2s; }
-.menu details button { padding-inline-start: 36px; }
 .menu button:hover, .menu summary:hover { background: var(--alt); color: var(--text); }
 .menu .on { font-weight: 700; color: var(--accent); background: rgba(235, 188, 186, 0.1); }
 
-#previewBox { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; background: var(--surface); padding: .5rem 1rem; border-radius: 12px; width: max-content; border: 1px solid var(--border); animation: fadeIn .2s ease; }
+#previewBox { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; background: var(--surface); padding: .5rem 1rem; border-radius: 12px; width: max-content; border: 1px solid var(--border); }
 #preview { height: 42px; border-radius: 8px; object-fit: cover; }
 
-#modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(5px); animation: fadeIn .2s ease; }
-.modal-content { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; width: min(650px, 100%); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.6); animation: slideIn .3s cubic-bezier(0.16, 1, 0.3, 1); }
+#modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(5px); }
+.modal-content { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; width: min(650px, 100%); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
 .modal-header { padding: 1.2rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
 .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
 
-#note { position: fixed; top: 20px; inset-inline: 0; margin: auto; width: max-content; max-width: 92%; background: var(--danger); color: #fff; padding: .7rem 1.4rem; border-radius: 14px; z-index: 70; font-size: .9rem; box-shadow: 0 8px 25px rgba(0,0,0,0.4); animation: fadeIn .3s cubic-bezier(0.16, 1, 0.3, 1); }
+#note { position: fixed; top: 15px; inset-inline: 0; margin: auto; width: max-content; max-width: 90%; background: var(--danger); color: #fff; padding: .6rem 1.2rem; border-radius: 14px; z-index: 70; font-size: .88rem; box-shadow: 0 8px 25px rgba(0,0,0,0.4); text-align: center; }
 #note.info { background: var(--alt); border: 1px solid var(--border); color: var(--text); }
-#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 15; backdrop-filter: blur(3px); animation: fadeIn .3s ease; }
+#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 15; backdrop-filter: blur(3px); }
 
 @media(min-width: 768px) {
   .sidebar { position: relative; right: 0; }
@@ -120,9 +120,9 @@ textarea { flex: 1; resize: none; min-height: 36px; max-height: 150px; outline: 
 <div id="app" hidden>
   <div id="overlay" hidden></div>
   <aside class="sidebar" id="sidebar">
-    <button class="box" id="newBtn" style="background:var(--alt);font-weight:700;"><i class="fa-solid fa-plus"></i> محادثة جديدة <span style="float:left;font-size:.75rem;color:var(--muted)">Ctrl+N</span></button>
+    <button class="box" id="newBtn" style="background:var(--alt);font-weight:700;"><i class="fa-solid fa-plus"></i> محادثة جديدة <span style="float:left;font-size:.7rem;color:var(--muted)">Ctrl+N</span></button>
     <div style="position:relative">
-      <input class="box" id="search" placeholder="بحث في المحادثات... (Ctrl+K)">
+      <input class="box" id="search" placeholder="ابحث بالعنوان أو محتوى الرسائل (مثل: كيك)...">
     </div>
     <div class="list" id="list"></div>
     <div class="user-card" id="userCard">
@@ -139,9 +139,9 @@ textarea { flex: 1; resize: none; min-height: 36px; max-height: 150px; outline: 
     <header>
       <button class="icon" id="menuBtn" title="المحادثات"><i class="fa-solid fa-bars"></i></button>
       <div>سند المساعد الذكي</div>
-      <div style="display:flex;gap:.5rem;">
-        <button class="icon" id="previewModalBtn" title="معاينة الشاشة"><i class="fa-solid fa-eye"></i></button>
-        <button class="icon" id="exportBtn" title="تصدير المحادثة JSON"><i class="fa-solid fa-arrow-down"></i></button>
+      <div style="display:flex;gap:.4rem;">
+        <button class="icon" id="previewModalBtn" title="معاينة المحتوى"><i class="fa-solid fa-eye"></i></button>
+        <button class="icon" id="exportBtn" title="تصدير JSON"><i class="fa-solid fa-arrow-down"></i></button>
       </div>
     </header>
     
@@ -161,16 +161,8 @@ textarea { flex: 1; resize: none; min-height: 36px; max-height: 150px; outline: 
             <button data-effort="balanced" class="on" type="button">متوازن وعملي</button>
             <button data-effort="deep" type="button">عميق وتفصيلي</button>
           </details>
-          <details id="styleDetails">
-            <summary><i class="fa-solid fa-lightbulb" style="color:var(--accent)"></i> الأسلوب</summary>
-            <button data-style="عملي" class="on" type="button">عملي</button>
-            <button data-style="مختصر" type="button">مختصر</button>
-            <button data-style="إبداعي" type="button">إبداعي</button>
-            <button data-style="ودود" type="button">ودود</button>
-          </details>
-          <button id="toggleReview" type="button"><i class="fa-solid fa-check-to-slot" style="color:var(--accent)"></i> مراجعة قبل الإرسال: <span id="reviewState">معطل</span></button>
         </div>
-        <button class="icon" id="plus" type="button" title="الخيارات والتحكم"><i class="fa-solid fa-plus"></i></button>
+        <button class="icon" id="plus" type="button" title="الخيارات"><i class="fa-solid fa-plus"></i></button>
         <textarea id="input" rows="1" placeholder="اسأل عن أي شيء..."></textarea>
         <button class="icon" id="send" type="button" title="إرسال"><i class="fa-solid fa-arrow-up"></i></button>
       </div>
@@ -199,7 +191,8 @@ const sb = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
 
 let user = null, chats = [], msgs = [], current = null, file = null, editing = null, busy = false, signup = false;
-let effort = 'balanced', picked = ['عملي'], reviewMode = false, abortController = null, urlCache = new Map();
+let effort = 'balanced', abortController = null, urlCache = new Map();
+let chatMessagesCache = {};
 
 const note = (t = '', info = false) => { $('note').textContent = t; $('note').hidden = !t; $('note').className = info ? 'info' : ''; };
 const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
@@ -213,12 +206,14 @@ async function run(fn) {
 
 const sidebar = open => { $('sidebar').classList.toggle('open', open); $('overlay').hidden = !open; };
 
-// إغلاق القوائم المنسدلة عند فتح الأخرى لتجربة مستخدم مريحة
-$('effortDetails').ontoggle = function() { if(this.open) $('styleDetails').open = false; };
-$('styleDetails').ontoggle = function() { if(this.open) $('effortDetails').open = false; };
-
 async function loadChats() {
   chats = ok(await sb.from('chats').select('*').order('updated_at', { ascending: false }));
+  const allMsgs = ok(await sb.from('messages').select('chat_id, content'));
+  chatMessagesCache = {};
+  allMsgs.forEach(m => {
+    if (!chatMessagesCache[m.chat_id]) chatMessagesCache[m.chat_id] = [];
+    chatMessagesCache[m.chat_id].push(m.content);
+  });
   drawChats();
 }
 
@@ -226,26 +221,38 @@ function drawChats() {
   const q = $('search').value.trim().toLowerCase();
   const pinnedIds = JSON.parse(localStorage.getItem('pinned_chats') || '[]');
   
-  const filtered = chats.filter(c => c.title.toLowerCase().includes(q));
+  const filtered = chats.filter(c => {
+    const titleMatch = c.title.toLowerCase().includes(q);
+    const msgsList = chatMessagesCache[c.id] || [];
+    const contentMatch = msgsList.some(msg => msg.toLowerCase().includes(q));
+    return titleMatch || contentMatch;
+  });
+
   const pinned = filtered.filter(c => pinnedIds.includes(c.id));
   const unpinned = filtered.filter(c => !pinnedIds.includes(c.id));
 
   const createItem = (c, isPinned) => {
-    return el('div', { className: 'item' + (c.id === current ? ' active' : '') },
-      el('button', { textContent: c.title, onclick: () => run(() => openChat(c.id)) }),
-      el('button', { 
-        className: 'act', 
-        innerHTML: `<i class="fa-solid fa-thumbtack" style="${isPinned ? 'color:var(--accent)' : ''}"></i>`, 
-        title: isPinned ? 'إلغاء التثبيت' : 'تثبيت', 
-        onclick: (e) => { e.stopPropagation(); togglePin(c.id); } 
-      }),
-      el('button', { textContent: '✕', title: 'حذف', onclick: (e) => { e.stopPropagation(); run(() => removeChat(c.id)); } })
+    const snippet = (chatMessagesCache[c.id] || []).slice(-1)[0] || 'محادثة جديدة';
+    return el('div', { className: 'item' + (c.id === current ? ' active' : ''), onclick: () => run(() => openChat(c.id)) },
+      el('div', { className: 'item-header' },
+        el('span', { textContent: c.title, style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;' }),
+        el('div', { className: 'item-actions' },
+          el('button', { 
+            className: 'act', 
+            innerHTML: `<i class="fa-solid fa-thumbtack" style="${isPinned ? 'color:var(--accent)' : ''}"></i>`, 
+            title: isPinned ? 'إلغاء التثبيت' : 'تثبيت', 
+            onclick: (e) => { e.stopPropagation(); togglePin(c.id); } 
+          }),
+          el('button', { className: 'act', textContent: '✕', title: 'حذف', onclick: (e) => { e.stopPropagation(); run(() => removeChat(c.id)); } })
+        )
+      ),
+      el('div', { className: 'item-snippet', textContent: snippet })
     );
   };
 
   const nodes = [];
   if (pinned.length) {
-    nodes.push(el('div', { style: 'font-size:.75rem;color:var(--muted);padding:4px 8px;' }, 'المثبتة'));
+    nodes.push(el('div', { style: 'font-size:.72rem;color:var(--muted);padding:2px 6px;' }, 'المثبتة'));
     nodes.push(...pinned.map(c => createItem(c, true)));
   }
   nodes.push(...unpinned.map(c => createItem(c, false)));
@@ -324,16 +331,17 @@ async function draw() {
 }
 
 async function addMessage(role, content, file_path = null) {
-  // تم ضبط الحقول لتجنب مشاكل Schema Cache للـ duration
   const payload = { chat_id: current, role, content, file_path };
   const data = ok(await sb.from('messages').insert(payload).select().single());
   msgs.push(data);
   ok(await sb.from('chats').update({ updated_at: new Date().toISOString() }).eq('id', current));
 }
 
-async function ensureChat(title) {
+async function ensureChat(firstMessage) {
   if (current) return;
-  current = ok(await sb.from('chats').insert({ title: title.slice(0, 30) || 'محادثة جديدة' }).select().single()).id;
+  let title = firstMessage.length > 25 ? firstMessage.slice(0, 25) + '...' : firstMessage;
+  const newChat = ok(await sb.from('chats').insert({ title }).select().single());
+  current = newChat.id;
 }
 
 async function reply() {
@@ -350,12 +358,7 @@ async function reply() {
     const { data: { session } } = await sb.auth.getSession();
     const r = await fetch(URL_ + '/functions/v1/ai', {
       method: 'POST',
-      body: JSON.stringify({
-        mode: 'chat',
-        chatId: current,
-        effort,
-        styles: picked.map((name, i) => ({ name, weight: Math.max(1, 3 - i) }))
-      }),
+      body: JSON.stringify({ mode: 'chat', chatId: current, effort }),
       headers: { apikey: KEY, Authorization: 'Bearer ' + session?.access_token, 'Content-Type': 'application/json' },
       signal: abortController.signal
     });
@@ -384,6 +387,21 @@ async function reply() {
     
     if (!text) throw new Error('رد فارغ من الخادم');
     await addMessage('assistant', text);
+    
+    // توليد عنوان ذكي مبني على السياق ومحتوى المحادثة وليس فقط الكلمة الأولى
+    if (msgs.length <= 4) {
+      const fullContext = msgs.map(m => m.content).join(' ').toLowerCase();
+      let smartTitle = 'محادثة جديدة';
+      if (fullContext.includes('كيك') || fullContext.includes('حلويات') || fullContext.includes('طبخ')) smartTitle = 'وصفات الكيك والحلويات';
+      else if (fullContext.includes('برمجة') || fullContext.includes('كود') || fullContext.includes('html')) smartTitle = 'استفسار برمجي وتقني';
+      else if (fullContext.includes('تصميم') || fullContext.includes('واجهة')) smartTitle = 'تصميم واجهات المستخدم';
+      else {
+        const firstUser = msgs.find(m => m.role === 'user')?.content || '';
+        smartTitle = firstUser.length > 20 ? firstUser.slice(0, 20) + '...' : firstUser;
+      }
+      ok(await sb.from('chats').update({ title: smartTitle }).eq('id', current));
+    }
+    
     await loadChats();
   } catch (e) {
     if (e.name === 'AbortError') {
@@ -414,10 +432,6 @@ async function send() {
   const text = $('input').value.trim();
   if (!text && !file) return;
 
-  if (reviewMode && !confirmAction('تأكيد الإرسال', `النص: ${text || '(صورة فقط)'}\nالمستوى: ${effort}\nالأساليب: ${picked.join(', ')}`)) {
-    return;
-  }
-
   if (editing !== null) {
     if (!text) return;
     const m = msgs[editing], later = msgs.slice(editing + 1);
@@ -439,11 +453,7 @@ async function send() {
     await addMessage('user', text, path);
   }
   
-  $('input').value = ''; setFile(null); await draw(); await reply();
-}
-
-function confirmAction(title, desc) {
-  return confirm(`${title}\n\n${desc}\n\nهل تريد المتابعة؟`);
+  $('input').value = ''; setFile(null); await draw(); await loadChats(); await reply();
 }
 
 function setFile(f) {
@@ -452,7 +462,6 @@ function setFile(f) {
   if (f) $('preview').src = URL.createObjectURL(f);
 }
 
-// الأحداث
 $('mode').onclick = () => {
   signup = !signup; $('name').hidden = !signup; note();
   $('go').textContent = signup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
@@ -482,18 +491,6 @@ document.querySelectorAll('[data-effort]').forEach(b => b.onclick = () => {
   effort = b.dataset.effort;
   document.querySelectorAll('[data-effort]').forEach(x => x.classList.toggle('on', x === b));
 });
-
-document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => {
-  const s = b.dataset.style;
-  picked = picked.includes(s) ? picked.filter(x => x !== s) : [...picked, s];
-  b.classList.toggle('on');
-});
-
-$('toggleReview').onclick = () => {
-  reviewMode = !reviewMode;
-  $('reviewState').textContent = reviewMode ? 'مفعل' : 'معطل';
-  note('تم تحديث وضع المراجعة', true);
-};
 
 $('file').onchange = () => setFile($('file').files[0]);
 $('removeImg').onclick = () => setFile(null);
