@@ -55,11 +55,11 @@ header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-cont
 .logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1rem; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 
-.chat { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; max-width: 900px; width: 100%; margin: 0 auto; scroll-behavior: smooth; }
+.chat { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; width: 100%; padding-inline: max(1.5rem, calc((100% - 900px) / 2 + 1.5rem)); }
 .welcome { margin: auto; text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--text); display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .welcome p { font-size: .95rem; color: var(--muted); font-weight: 400; }
 
-.msg { line-height: 1.7; font-size: .95rem; width: 100%; padding: .5rem 0; display: flex; flex-direction: column; gap: .6rem; animation: fadeIn .3s ease; }
+.msg { line-height: 1.7; font-size: .95rem; width: 100%; padding: .5rem 0; display: flex; flex-direction: column; gap: .6rem; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 .msg.user { background: var(--alt); padding: 1rem 1.2rem; border-radius: 16px; border: 1px solid var(--border); max-width: 85%; align-self: flex-start; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
@@ -521,7 +521,7 @@ async function startAssistantGeneration(chatObj) {
         if(data.error) throw new Error(data.error.message);
         reply.content += data.choices?.[0]?.delta?.content ?? '';
       }
-      renderMessages();
+      showStreaming(chatObj, reply);
     }
     if(!reply.content) throw new Error('رد فارغ');
     updateTitle(chatObj);
@@ -534,6 +534,16 @@ async function startAssistantGeneration(chatObj) {
   sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
   sendBtn.classList.remove('stop-mode');
   renderMessages();
+}
+
+function showStreaming(chatObj, reply) {
+  if(chatObj.id !== currentId || !reply.content) return;
+  const box = $('chatContainer');
+  const node = box.querySelectorAll('.msg')[chatObj.messages.indexOf(reply)]?.querySelector('.msg-content > div:last-child');
+  if(!node) return;
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  node.innerHTML = DOMPurify.sanitize(marked.parse(reply.content), { FORBID_TAGS: ['style', 'form'] });
+  if(atBottom) box.scrollTop = box.scrollHeight;
 }
 
 // عنوان المحادثة من موضوعها (أول رد وثالث رد)
@@ -626,7 +636,7 @@ function switchChat(id) {
 }
 
 function filterChats(query) {
-  const filtered = chats.filter(c => c.title.toLowerCase().includes(query.toLowerCase()));
+  const filtered = chats.filter(c => [c.title, ...c.messages.map(m => m.content)].some(t => t.toLowerCase().includes(query.trim().toLowerCase())));
   renderChats(filtered);
 }
 
