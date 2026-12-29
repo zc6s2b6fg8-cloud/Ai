@@ -65,7 +65,7 @@ header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-cont
 .msg.user { background: var(--alt); padding: 1rem 1.2rem; border-radius: 16px; border: 1px solid var(--border); max-width: 85%; align-self: flex-start; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
 .msg.assistant { background: transparent; border: none; max-width: 100%; align-self: stretch; }
 
-.msg-header { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: .8rem; color: var(--muted); margin-bottom: -2px; }
+.msg-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); margin-bottom: -2px; }
 .msg-content { display: flex; flex-direction: column; gap: 8px; }
 .msg-attachments-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
 .attachment-chip { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: .8rem; }
@@ -108,6 +108,11 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .setting-group label { font-size: .85rem; color: var(--muted); font-weight: 600; }
 .setting-group select, .setting-group input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem; font-size: .9rem; width: 100%; }
 
+.pass-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+.pass-wrap input { width: 100%; padding-inline-end: 2.6rem; }
+.eye-btn { position: absolute; inset-inline-end: .6rem; color: var(--muted); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+.eye-btn:hover { color: var(--text); background: var(--surface); }
+
 #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 15; display: none; }
 #toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: max-content; background: var(--alt); border: 1px solid var(--border); padding: .7rem 1.2rem; border-radius: 10px; z-index: 200; font-size: .88rem; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
 
@@ -143,7 +148,10 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
   <form class="modal" id="authForm" style="max-width:360px;">
     <div class="modal-header"><span>تسجيل الدخول إلى سند</span></div>
     <input id="authEmail" type="email" placeholder="البريد الإلكتروني" dir="ltr" required>
-    <input id="authPassword" type="password" placeholder="كلمة المرور (6 أحرف أو أكثر)" dir="ltr" minlength="6" required>
+    <div class="pass-wrap">
+      <input id="authPassword" type="password" placeholder="كلمة المرور (6 أحرف أو أكثر)" dir="ltr" minlength="6" required>
+      <button type="button" class="eye-btn" data-toggle-pass="authPassword" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار / إخفاء كلمة المرور"><i class="fa-regular fa-eye"></i></button>
+    </div>
     <button style="background:var(--accent);color:#fff;padding:.8rem;border-radius:10px;font-weight:700;">دخول</button>
     <button type="button" id="signupBtn" style="color:var(--muted);font-size:.85rem;">إنشاء حساب جديد</button>
     <button type="button" id="guestBtn" style="border:1px solid var(--border);padding:.8rem;border-radius:10px;">الدخول بدون حساب</button>
@@ -154,7 +162,7 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 <div class="modal-overlay" id="settingsModal">
   <div class="modal">
     <div class="modal-header">
-      <span>إعدادات النظام</span>
+      <span>إعدادات الحساب</span>
       <button class="action-icon-btn" onclick="toggleSettings(false)"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="modal-body">
@@ -163,25 +171,15 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
         <input type="text" id="settingUsername" value="مستخدم سند">
       </div>
       <div class="setting-group">
-        <label>النموذج الافتراضي</label>
-        <select id="settingModel">
-          <option value="sanad-v1">سند (متطور)</option>
-          <option value="sanad-mini">سند ميني (سريع)</option>
-        </select>
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="settingEmail" dir="ltr" placeholder="example@email.com">
       </div>
       <div class="setting-group">
-        <label>لغة الواجهة</label>
-        <select id="settingLang">
-          <option value="ar">العربية</option>
-          <option value="en">English</option>
-        </select>
-      </div>
-      <div class="setting-group">
-        <label>الذاكرة السياقية</label>
-        <select id="settingMemory">
-          <option value="on">مفعلة بالكامل</option>
-          <option value="off">معطلة</option>
-        </select>
+        <label>كلمة المرور</label>
+        <div class="pass-wrap">
+          <input type="password" id="settingPassword" dir="ltr" minlength="6" placeholder="أدخل كلمة مرور جديدة لتغييرها">
+          <button type="button" class="eye-btn" data-toggle-pass="settingPassword" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار / إخفاء كلمة المرور"><i class="fa-regular fa-eye"></i></button>
+        </div>
       </div>
       <button onclick="saveSettings()" style="background:var(--accent); color:#fff; padding:.8rem; border-radius:10px; font-weight:700; margin-top:10px;">حفظ التغييرات</button>
     </div>
@@ -299,6 +297,18 @@ const showToast = (msg) => {
   t.style.display = 'block';
   setTimeout(() => t.style.display = 'none', 3000);
 };
+
+// Eye toggle for password fields
+document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = $(btn.dataset.togglePass);
+    if (!input) return;
+    const isPass = input.type === 'password';
+    input.type = isPass ? 'text' : 'password';
+    const icon = btn.querySelector('i');
+    if (icon) icon.className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+  });
+});
 
 const toggleSidebar = (forceState) => {
   const sidebar = $('sidebar');
@@ -700,8 +710,7 @@ function renderMessages() {
   cont.innerHTML = activeChat.messages.map((m, idx) => `
     <div class="msg ${m.role}">
       <div class="msg-header">
-        ${m.role === 'assistant' && m.elapsed ? `<span class="thinking-timer" data-timer-idx="${idx}"><i class="fa-regular fa-clock"></i> ${esc(m.elapsed)}</span>` : ''}
-        <span>${m.role === 'user' ? 'أنت' : 'سند AI'} (${m.timestamp || ''})</span>
+        <span>${m.role === 'user' ? 'أنت' : 'سند AI'} (${m.timestamp || ''}) ${m.role === 'assistant' && m.elapsed ? `<span class="thinking-timer" data-timer-idx="${idx}"><i class="fa-regular fa-clock"></i> ${esc(m.elapsed)}</span>` : ''}</span>
       </div>
       <div class="msg-content">
         ${m.attachments && m.attachments.length > 0 ? `
@@ -725,7 +734,14 @@ function renderMessages() {
   cont.scrollTop = cont.scrollHeight;
 }
 
-function openSettings() {
+async function openSettings() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  $('settingUsername').value = userName || user?.user_metadata?.name || '';
+  $('settingEmail').value = user?.email || '';
+  $('settingPassword').value = '';
+  $('settingPassword').type = 'password';
+  const eyeIcon = document.querySelector('[data-toggle-pass="settingPassword"] i');
+  if (eyeIcon) eyeIcon.className = 'fa-regular fa-eye';
   $('settingsModal').style.display = 'flex';
   toggleSidebar(false);
 }
@@ -734,8 +750,33 @@ function toggleSettings(force) {
   $('settingsModal').style.display = force ? 'flex' : 'none';
 }
 
-function saveSettings() {
-  showToast('تم حفظ الإعدادات بنجاح');
+async function saveSettings() {
+  const nameVal = $('settingUsername').value.trim().slice(0, 30);
+  const emailVal = $('settingEmail').value.trim();
+  const passVal = $('settingPassword').value;
+
+  const updates = {};
+  if (nameVal) updates.data = { name: nameVal };
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (emailVal && emailVal !== (user?.email || '')) updates.email = emailVal;
+  if (passVal) {
+    if (passVal.length < 6) return showToast('كلمة المرور يجب أن تكون 6 أحرف أو أكثر');
+    updates.password = passVal;
+  }
+
+  if (Object.keys(updates).length > 0) {
+    const { data, error } = await supabaseClient.auth.updateUser(updates);
+    if (error) return showToast('خطأ: ' + error.message);
+    if (nameVal) {
+      userName = nameVal;
+      $('accountName').textContent = userName || data.user?.email || 'ضيف';
+    }
+    if (updates.email) showToast('تم تحديث البريد (قد يتطلب تأكيداً من البريد)');
+    else showToast('تم حفظ التغييرات بنجاح');
+  } else {
+    showToast('لا توجد تغييرات لحفظها');
+  }
   toggleSettings(false);
 }
 
@@ -802,7 +843,9 @@ async function askName(user) {
       if(error) showToast('تعذر حفظ الاسم: ' + error.message);
     }
   }
-  $('settingUsername').value = $('accountName').textContent = userName || user.email || 'ضيف';
+  $('settingUsername').value = userName || '';
+  $('settingEmail').value = user.email || '';
+  $('accountName').textContent = userName || user.email || 'ضيف';
 }
 
 supabaseClient.auth.onAuthStateChange((_e, session) => setTimeout(() => {
