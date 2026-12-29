@@ -35,6 +35,7 @@ button:active { transform: scale(0.95); }
 /* Sidebar */
 .sidebar {
   width: 300px;
+  max-width: 85vw;
   background: #0d0b12;
   border-inline-end: 1px solid var(--border);
   display: flex;
@@ -44,13 +45,15 @@ button:active { transform: scale(0.95); }
   position: fixed;
   top: 0;
   bottom: 0;
-  right: -320px;
-  z-index: 60;
-  transition: right .25s ease;
+  inset-inline-start: 0;
+  transform: translateX(100%);
+  z-index: 70;
+  transition: transform .22s ease;
   pointer-events: auto;
-  touch-action: pan-y;
 }
-.sidebar.open { right: 0; box-shadow: -12px 0 40px rgba(0, 0, 0, 0.65); }
+html[dir="ltr"] .sidebar { transform: translateX(-100%); }
+.sidebar.open { transform: translateX(0); box-shadow: -12px 0 40px rgba(0, 0, 0, 0.7); }
+
 .sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .search-box { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 .8rem; gap: 8px; margin-top: 4px; }
 .search-box input { width: 100%; padding: .55rem 0; font-size: .85rem; outline: none; }
@@ -83,7 +86,7 @@ button:active { transform: scale(0.95); }
   justify-content: center;
   font-size: .8rem;
   color: var(--muted);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
 }
 .item-action-btn:hover { background: var(--border); color: var(--text); }
 .item-action-btn.danger:hover { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
@@ -153,7 +156,6 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .setting-group label { font-size: .85rem; color: var(--muted); font-weight: 600; }
 .setting-group input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .85rem; font-size: .9rem; width: 100%; }
 
-/* Password field + external eye button */
 .pass-row { display: flex; align-items: stretch; gap: 8px; width: 100%; }
 .pass-field { flex: 1; min-width: 0; display: flex; align-items: center; background: var(--alt); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .pass-field input { flex: 1; min-width: 0; background: transparent; border: 0; padding: .7rem .85rem; font-size: .9rem; outline: none; }
@@ -166,7 +168,7 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .change-pass-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .change-pass-actions button { padding: .55rem .95rem; border-radius: 8px; font-size: .82rem; font-weight: 600; }
 
-#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; display: none; }
+#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 60; display: none; }
 #toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: max-content; background: var(--alt); border: 1px solid var(--border); padding: .7rem 1.2rem; border-radius: 10px; z-index: 200; font-size: .88rem; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
 
 .voice-bar { display: none; align-items: center; justify-content: space-between; background: var(--alt); border: 1px solid var(--accent); border-radius: 20px; padding: .8rem 1.2rem; animation: pulseGlow 1.5s infinite; }
@@ -176,7 +178,6 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
   .workspace.preview-open { flex-direction: column; }
   .preview-pane { width: 100%; max-width: none; height: 50%; border-inline-start: 0; border-top: 1px solid var(--border); }
 }
-@media(max-width: 768px) { .sidebar { width: 85%; max-width: 320px; right: -100%; } }
 .msg-content pre { direction: ltr; overflow: auto; background: var(--surface); padding: .7rem; border-radius: 10px; border: 1px solid var(--border); }
 .msg-content ul, .msg-content ol { padding-inline-start: 1.4rem; }
 #thinkingMenu .menu-item.active { background: var(--accent); color: #fff; }
@@ -711,7 +712,7 @@ function speakMsg(idx) {
 function renderChats(filteredList) {
   const targetChats = filteredList || chats;
   $('chatList').innerHTML = targetChats.map(c => `
-    <div class="item ${c.id === currentId ? 'active' : ''}" data-chat-id="${esc(c.id)}">
+    <div class="item ${String(c.id) === String(currentId) ? 'active' : ''}" data-chat-id="${esc(String(c.id))}">
       <span class="item-title">${esc(c.title || 'محادثة جديدة')}</span>
       <div class="item-actions">
         <button type="button" class="item-action-btn" data-action="rename" title="إعادة تسمية"><i class="fa-solid fa-pen"></i></button>
@@ -736,8 +737,11 @@ $('chatList').addEventListener('click', (e) => {
 });
 
 function switchChat(id) {
-  if (!id || !chats.some(c => c.id === id)) return;
-  currentId = id;
+  const target = chats.find(c => String(c.id) === String(id));
+  if (!target) return;
+  if (isGenerating) stopGeneration();
+  currentId = String(target.id);
+  closePreview();
   markThinking();
   renderChats();
   renderMessages();
@@ -751,7 +755,7 @@ function filterChats(query) {
 }
 
 function renameChat(id) {
-  const c = chats.find(x => x.id === id);
+  const c = chats.find(x => String(x.id) === String(id));
   if(!c) return;
   const newName = prompt('أدخل العنوان الجديد للمحادثة:', c.title);
   if(newName && newName.trim()) {
@@ -765,18 +769,18 @@ function renameChat(id) {
 
 function deleteChat(id) {
   if(!confirm('هل أنت متأكد من حذف هذه المحادثة نهائياً؟')) return;
-  chats = chats.filter(x => x.id !== id);
+  chats = chats.filter(x => String(x.id) !== String(id));
   supabaseClient.from('sanad_chats').delete().eq('id', id).then(({ error }) => { if(error) showToast('تعذر الحذف: ' + error.message); });
   if(chats.length === 0) createNewChat();
-  else if(currentId === id) { currentId = chats[0].id; renderChats(); renderMessages(); }
+  else if(String(currentId) === String(id)) { currentId = String(chats[0].id); renderChats(); renderMessages(); }
   else renderChats();
   showToast('تم الحذف بنجاح');
 }
 
 function renderMessages() {
   const cont = $('chatContainer');
-  const activeChat = chats.find(x => x.id === currentId);
-  if(!activeChat || activeChat.messages.length === 0) {
+  const activeChat = chats.find(x => String(x.id) === String(currentId));
+  if(!activeChat || !activeChat.messages || activeChat.messages.length === 0) {
     cont.innerHTML = `<div class="welcome" id="welcomeMsg"><span>أهلاً بك في نظام سند</span><p>تفضل بطرح سؤالك أو ابدأ محادثة جديدة بالأسفل</p></div>`;
     return;
   }
@@ -855,7 +859,7 @@ async function loadChats() {
   if (chats.length === 0) {
     createNewChat();
   } else {
-    currentId = chats[0].id;
+    currentId = String(chats[0].id);
     markThinking();
     renderChats();
     renderMessages();
