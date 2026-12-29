@@ -138,10 +138,11 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 
 <div id="authScreen">
   <form class="modal" id="authForm" style="max-width:360px;">
-    <div class="modal-header"><span>تسجيل الدخول إلى سند</span></div>
+    <div class="modal-header"><span id="authTitle">تسجيل الدخول إلى سند</span></div>
     <input id="authEmail" type="email" placeholder="البريد الإلكتروني" dir="ltr" required>
     <input id="authPassword" type="password" placeholder="كلمة المرور (6 أحرف أو أكثر)" dir="ltr" minlength="6" required>
-    <button style="background:var(--accent);color:#fff;padding:.8rem;border-radius:10px;font-weight:700;">دخول</button>
+    <input id="authName" type="text" placeholder="الاسم" maxlength="30" style="display:none">
+    <button style="background:var(--accent);color:#fff;padding:.8rem;border-radius:10px;font-weight:700;" id="authSubmit">دخول</button>
     <button type="button" id="signupBtn" style="color:var(--muted);font-size:.85rem;">إنشاء حساب جديد</button>
     <button type="button" id="guestBtn" style="border:1px solid var(--border);padding:.8rem;border-radius:10px;">الدخول بدون حساب</button>
   </form>
@@ -779,15 +780,23 @@ async function loadChats() {
 
 const credentials = () => ({ email: $('authEmail').value.trim(), password: $('authPassword').value });
 
-$('authForm').onsubmit = async (e) => {
-  e.preventDefault();
-  const { error } = await supabaseClient.auth.signInWithPassword(credentials());
-  if(error) showToast('خطأ: ' + error.message);
+let signupMode = false;
+
+$('signupBtn').onclick = () => {
+  signupMode = !signupMode;
+  $('authName').style.display = signupMode ? 'block' : 'none';
+  $('authName').required = signupMode;
+  $('authTitle').textContent = signupMode ? 'إنشاء حساب جديد' : 'تسجيل الدخول إلى سند';
+  $('authSubmit').textContent = signupMode ? 'إنشاء الحساب' : 'دخول';
+  $('signupBtn').textContent = signupMode ? 'عندي حساب، تسجيل الدخول' : 'إنشاء حساب جديد';
 };
 
-$('signupBtn').onclick = async () => {
-  if(!$('authForm').reportValidity()) return;
-  const { data, error } = await supabaseClient.auth.signUp(credentials());
+$('authForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const name = $('authName').value.trim();
+  const { data, error } = signupMode
+    ? await supabaseClient.auth.signUp({ ...credentials(), options: { data: { name } } })
+    : await supabaseClient.auth.signInWithPassword(credentials());
   if(error) showToast('خطأ: ' + error.message);
   else if(!data.session) showToast('تحقق من بريدك الإلكتروني');
 };
