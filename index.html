@@ -120,6 +120,9 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 }
 .msg-content pre { direction: ltr; overflow: auto; background: var(--surface); padding: .7rem; border-radius: 10px; }
 .msg-content ul, .msg-content ol { padding-inline-start: 1.4rem; }
+#thinkingMenu .menu-item.active { background: var(--accent); color: #fff; }
+#authScreen { position: fixed; inset: 0; z-index: 150; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 1rem; }
+#authScreen input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem; width: 100%; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -132,6 +135,16 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 </div>
 <div id="toast"></div>
 <div id="overlay"></div>
+
+<div id="authScreen">
+  <form class="modal" id="authForm" style="max-width:360px;">
+    <div class="modal-header"><span>تسجيل الدخول إلى سند</span></div>
+    <input id="authEmail" type="email" placeholder="البريد الإلكتروني" dir="ltr" required>
+    <input id="authPassword" type="password" placeholder="كلمة المرور (6 أحرف أو أكثر)" dir="ltr" minlength="6" required>
+    <button style="background:var(--accent);color:#fff;padding:.8rem;border-radius:10px;font-weight:700;">دخول</button>
+    <button type="button" id="signupBtn" style="color:var(--muted);font-size:.85rem;">إنشاء حساب جديد</button>
+  </form>
+</div>
 
 <!-- Settings Modal -->
 <div class="modal-overlay" id="settingsModal">
@@ -186,7 +199,8 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 
     <div class="list" id="chatList"></div>
     
-    <button class="menu-item" onclick="openSettings()" style="background:var(--surface); border:1px solid var(--border); justify-content:center; margin-top:auto;"><i class="fa-solid fa-gear"></i> الإعدادات</button>
+    <button class="menu-item" id="logoutBtn" style="justify-content:center;margin-top:auto;"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
+    <button class="menu-item" onclick="openSettings()" style="background:var(--surface); border:1px solid var(--border); justify-content:center;"><i class="fa-solid fa-gear"></i> الإعدادات</button>
   </aside>
   
   <main>
@@ -308,6 +322,7 @@ $('thinkingBtn').onclick = (e) => {
   e.stopPropagation();
   $('toolsMenu').style.display = 'none';
   const m = $('thinkingMenu');
+  markThinking();
   m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
 };
 
@@ -316,12 +331,19 @@ document.addEventListener('click', () => {
   $('thinkingMenu').style.display = 'none'; 
 });
 
+function markThinking() {
+  const level = chats.find(x => x.id === currentId)?.thinking || 'normal';
+  $('thinkingMenu').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.getAttribute('onclick').includes(level)));
+  $('thinkingBtn').classList.toggle('active', level !== 'normal');
+}
+
 function setThinkingLevel(level) {
   const c = chats.find(x => x.id === currentId);
   if(c) {
     c.thinking = level;
     showToast(`تم ضبط مستوى التفكير: ${level === 'normal' ? 'عادي' : level === 'advanced' ? 'متقدم' : 'مكثف'}`);
-    $('thinkingBtn').classList.toggle('active', level !== 'normal');
+    markThinking();
+    saveChat(c);
   }
 }
 
@@ -404,6 +426,7 @@ function createNewChat() {
   const newC = { id: Date.now().toString(), title: 'محادثة جديدة', messages: [], thinking: 'normal', archived: false, pinned: false };
   chats.unshift(newC);
   currentId = newC.id;
+  markThinking();
   renderChats();
   renderMessages();
   toggleSidebar(false);
@@ -463,12 +486,8 @@ const esc = (t) => String(t).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`)
 const EFFORTS = { normal: 'fast', advanced: 'balanced', intensive: 'deep' };
 
 async function callAI(body, signal) {
-  let { data: { session } } = await supabaseClient.auth.getSession();
-  if(!session) {
-    const { data, error } = await supabaseClient.auth.signInAnonymously();
-    if(error) throw new Error(error.message);
-    session = data.session;
-  }
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if(!session) throw new Error('سجل دخولك من جديد');
   const r = await fetch(SUPABASE_URL + '/functions/v1/ai', {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
@@ -504,6 +523,7 @@ async function startAssistantGeneration(chatObj) {
   };
   chatObj.messages.push(reply);
   renderMessages();
+  saveChat(chatObj);
 
   const controller = activeGenerationController = new AbortController();
   try {
@@ -534,6 +554,7 @@ async function startAssistantGeneration(chatObj) {
   sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
   sendBtn.classList.remove('stop-mode');
   renderMessages();
+  saveChat(chatObj);
 }
 
 function showStreaming(chatObj, reply) {
@@ -555,6 +576,7 @@ async function updateTitle(chatObj) {
     const { title } = await (await callAI({ mode: 'title', messages: history })).json();
     if(title && !chatObj.renamed) {
       chatObj.title = title;
+      saveChat(chatObj);
       renderChats();
     }
   } catch(e) {
@@ -580,6 +602,7 @@ function editMsg(index) {
   if(c && c.messages[index]) {
     textarea.value = c.messages[index].content;
     c.messages.splice(index, c.messages.length - index);
+    saveChat(c);
     renderMessages();
     textarea.focus();
   }
@@ -630,6 +653,7 @@ function renderChats(filteredList) {
 
 function switchChat(id) {
   currentId = id;
+  markThinking();
   renderChats();
   renderMessages();
   toggleSidebar(false);
@@ -647,6 +671,7 @@ function renameChat(id) {
     if(newName) {
       c.title = newName;
       c.renamed = true;
+      saveChat(c);
       renderChats();
       showToast('تمت إعادة التسمية بنجاح');
     }
@@ -656,6 +681,7 @@ function renameChat(id) {
 function deleteChat(id) {
   if(confirm('هل أنت متأكد من حذف هذه المحادثة نهائياً؟')) {
     chats = chats.filter(x => x.id !== id);
+    supabaseClient.from('sanad_chats').delete().eq('id', id).then(({ error }) => { if(error) showToast('تعذر الحذف: ' + error.message); });
     if(chats.length === 0) createNewChat();
     else if(currentId === id) currentId = chats[0].id;
     renderChats();
@@ -727,6 +753,56 @@ $('shareChatBtn').onclick = () => {
 $('modelSelectBtn').onclick = () => {
   showToast('النموذج الحالي: سند (متطور)');
 };
+
+// الحسابات والحفظ
+let userId = null;
+
+async function saveChat(c) {
+  if(!userId || !chats.includes(c)) return;
+  // الصور ما تنحفظ، بس أسماؤها
+  const messages = c.messages.map(m => ({ ...m, attachments: (m.attachments || []).map(a => ({ name: a.name, type: a.type })) }));
+  const { error } = await supabaseClient.from('sanad_chats').upsert({
+    user_id: userId, id: c.id, title: c.title, updated_at: new Date().toISOString(),
+    data: { messages, thinking: c.thinking, renamed: !!c.renamed }
+  });
+  if(error) showToast('تعذر الحفظ: ' + error.message);
+}
+
+async function loadChats() {
+  const { data, error } = await supabaseClient.from('sanad_chats').select('*').order('updated_at', { ascending: false });
+  if(error) return showToast('تعذر تحميل المحادثات: ' + error.message);
+  chats = data.map(r => ({ id: r.id, title: r.title, ...r.data }));
+  createNewChat();
+}
+
+const credentials = () => ({ email: $('authEmail').value.trim(), password: $('authPassword').value });
+
+$('authForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const { error } = await supabaseClient.auth.signInWithPassword(credentials());
+  if(error) showToast('خطأ: ' + error.message);
+};
+
+$('signupBtn').onclick = async () => {
+  if(!$('authForm').reportValidity()) return;
+  const { data, error } = await supabaseClient.auth.signUp(credentials());
+  if(error) showToast('خطأ: ' + error.message);
+  else if(!data.session) showToast('تحقق من بريدك الإلكتروني');
+};
+
+$('logoutBtn').onclick = async () => {
+  await supabaseClient.auth.signOut({ scope: 'local' });
+};
+
+supabaseClient.auth.onAuthStateChange((_e, session) => setTimeout(() => {
+  const user = session && !session.user.is_anonymous ? session.user : null;
+  $('authScreen').style.display = user ? 'none' : 'flex';
+  if((user?.id || null) === userId) return;
+  if(userId) return location.reload();
+  userId = user.id;
+  $('settingUsername').value = user.email;
+  loadChats();
+}, 0));
 
 renderChats();
 </script>
