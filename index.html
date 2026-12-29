@@ -108,10 +108,16 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .setting-group label { font-size: .85rem; color: var(--muted); font-weight: 600; }
 .setting-group select, .setting-group input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem; font-size: .9rem; width: 100%; }
 
-.pass-wrap { position: relative; display: flex; align-items: center; width: 100%; }
-.pass-wrap input { width: 100%; padding-inline-end: 2.6rem; }
+.pass-wrap { position: relative; display: flex; align-items: center; width: 100%; gap: 8px; }
+.pass-wrap input { flex: 1; width: 100%; padding-inline-end: 2.6rem; background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding-block: .7rem; padding-inline-start: .7rem; }
 .eye-btn { position: absolute; inset-inline-end: .6rem; color: var(--muted); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
 .eye-btn:hover { color: var(--text); background: var(--surface); }
+.change-pass-btn { background: var(--alt); border: 1px solid var(--border); padding: .68rem .95rem; border-radius: 10px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.change-pass-btn:hover { border-color: var(--accent); color: var(--text); }
+.change-pass-box { display: none; flex-direction: column; gap: 8px; padding: .8rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-top: 4px; }
+.change-pass-box.open { display: flex; }
+.change-pass-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.change-pass-actions button { padding: .55rem .9rem; border-radius: 8px; font-size: .82rem; font-weight: 600; }
 
 #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 15; display: none; }
 #toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: max-content; background: var(--alt); border: 1px solid var(--border); padding: .7rem 1.2rem; border-radius: 10px; z-index: 200; font-size: .88rem; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
@@ -177,8 +183,19 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
       <div class="setting-group">
         <label>كلمة المرور</label>
         <div class="pass-wrap">
-          <input type="password" id="settingPassword" dir="ltr" minlength="6" placeholder="أدخل كلمة مرور جديدة لتغييرها">
-          <button type="button" class="eye-btn" data-toggle-pass="settingPassword" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار / إخفاء كلمة المرور"><i class="fa-regular fa-eye"></i></button>
+          <input type="password" id="settingCurrentPassword" dir="ltr" placeholder="••••••••">
+          <button type="button" class="eye-btn" data-toggle-pass="settingCurrentPassword" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار / إخفاء كلمة المرور"><i class="fa-regular fa-eye"></i></button>
+          <button type="button" class="change-pass-btn" id="toggleChangePassBtn" onclick="toggleChangePassBox()">تغيير</button>
+        </div>
+        <div class="change-pass-box" id="changePassBox">
+          <div class="pass-wrap">
+            <input type="password" id="newPasswordInput" dir="ltr" minlength="6" placeholder="كلمة المرور الجديدة (6 أحرف أو أكثر)">
+            <button type="button" class="eye-btn" data-toggle-pass="newPasswordInput" title="إظهار / إخفاء كلمة المرور الجديدة" aria-label="إظهار / إخفاء كلمة المرور الجديدة"><i class="fa-regular fa-eye"></i></button>
+          </div>
+          <div class="change-pass-actions">
+            <button type="button" style="background:var(--alt);color:var(--muted);" onclick="toggleChangePassBox(false)">إلغاء</button>
+            <button type="button" style="background:var(--accent);color:#fff;" onclick="applyPasswordChange()">تأكيد التغيير</button>
+          </div>
         </div>
       </div>
       <button onclick="saveSettings()" style="background:var(--accent); color:#fff; padding:.8rem; border-radius:10px; font-weight:700; margin-top:10px;">حفظ التغييرات</button>
@@ -290,6 +307,7 @@ let currentId = '1';
 let currentPendingAttachments = [];
 let isGenerating = false;
 let activeGenerationController = null;
+let sessionPassword = '';
 
 const showToast = (msg) => {
   const t = $('toast');
@@ -309,6 +327,31 @@ document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
     if (icon) icon.className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
   });
 });
+
+function toggleChangePassBox(force) {
+  const box = $('changePassBox');
+  const open = force !== undefined ? force : !box.classList.contains('open');
+  box.classList.toggle('open', open);
+  if (!open) {
+    $('newPasswordInput').value = '';
+    $('newPasswordInput').type = 'password';
+    const icon = document.querySelector('[data-toggle-pass="newPasswordInput"] i');
+    if (icon) icon.className = 'fa-regular fa-eye';
+  }
+}
+
+async function applyPasswordChange() {
+  const nextPass = $('newPasswordInput').value;
+  if (!nextPass || nextPass.length < 6) {
+    return showToast('كلمة المرور الجديدة يجب أن تكون 6 أحرف أو أكثر');
+  }
+  const { error } = await supabaseClient.auth.updateUser({ password: nextPass });
+  if (error) return showToast('خطأ: ' + error.message);
+  sessionPassword = nextPass;
+  $('settingCurrentPassword').value = sessionPassword;
+  toggleChangePassBox(false);
+  showToast('تم تغيير كلمة المرور بنجاح');
+}
 
 const toggleSidebar = (forceState) => {
   const sidebar = $('sidebar');
@@ -738,10 +781,11 @@ async function openSettings() {
   const { data: { user } } = await supabaseClient.auth.getUser();
   $('settingUsername').value = userName || user?.user_metadata?.name || '';
   $('settingEmail').value = user?.email || '';
-  $('settingPassword').value = '';
-  $('settingPassword').type = 'password';
-  const eyeIcon = document.querySelector('[data-toggle-pass="settingPassword"] i');
-  if (eyeIcon) eyeIcon.className = 'fa-regular fa-eye';
+  $('settingCurrentPassword').value = sessionPassword;
+  $('settingCurrentPassword').type = 'password';
+  const curIcon = document.querySelector('[data-toggle-pass="settingCurrentPassword"] i');
+  if (curIcon) curIcon.className = 'fa-regular fa-eye';
+  toggleChangePassBox(false);
   $('settingsModal').style.display = 'flex';
   toggleSidebar(false);
 }
@@ -753,17 +797,12 @@ function toggleSettings(force) {
 async function saveSettings() {
   const nameVal = $('settingUsername').value.trim().slice(0, 30);
   const emailVal = $('settingEmail').value.trim();
-  const passVal = $('settingPassword').value;
 
   const updates = {};
   if (nameVal) updates.data = { name: nameVal };
 
   const { data: { user } } = await supabaseClient.auth.getUser();
   if (emailVal && emailVal !== (user?.email || '')) updates.email = emailVal;
-  if (passVal) {
-    if (passVal.length < 6) return showToast('كلمة المرور يجب أن تكون 6 أحرف أو أكثر');
-    updates.password = passVal;
-  }
 
   if (Object.keys(updates).length > 0) {
     const { data, error } = await supabaseClient.auth.updateUser(updates);
@@ -806,15 +845,21 @@ const credentials = () => ({ email: $('authEmail').value.trim(), password: $('au
 
 $('authForm').onsubmit = async (e) => {
   e.preventDefault();
-  const { error } = await supabaseClient.auth.signInWithPassword(credentials());
+  const creds = credentials();
+  const { error } = await supabaseClient.auth.signInWithPassword(creds);
   if(error) showToast('خطأ: ' + error.message);
+  else sessionPassword = creds.password;
 };
 
 $('signupBtn').onclick = async () => {
   if(!$('authForm').reportValidity()) return;
-  const { data, error } = await supabaseClient.auth.signUp(credentials());
+  const creds = credentials();
+  const { data, error } = await supabaseClient.auth.signUp(creds);
   if(error) showToast('خطأ: ' + error.message);
-  else if(!data.session) showToast('تحقق من بريدك الإلكتروني');
+  else {
+    sessionPassword = creds.password;
+    if(!data.session) showToast('تحقق من بريدك الإلكتروني');
+  }
 };
 
 $('guestBtn').onclick = async () => {
@@ -829,6 +874,7 @@ $('accountBtn').onclick = () => {
 $('logoutBtn').onclick = async () => {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if(session?.user.is_anonymous && !confirm('أنت داخل كضيف، وإذا طلعت ما تقدر ترجع لمحادثاتك. تطلع؟')) return;
+  sessionPassword = '';
   await supabaseClient.auth.signOut({ scope: 'local' });
 };
 
