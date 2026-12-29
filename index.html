@@ -39,7 +39,6 @@ button:active { transform: scale(0.94); }
 .search-box { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 .8rem; gap: 8px; margin-top: 4px; }
 .search-box input { width: 100%; padding: .5rem 0; font-size: .85rem; outline: none; }
 .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-.section-title { font-size: .75rem; color: var(--muted); font-weight: 700; padding: .4rem .2rem 0; }
 .item { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .8rem; color: var(--muted); font-size: .88rem; cursor: pointer; min-height: 48px; gap: 8px; position: relative; }
 .item.active, .item:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
 .item-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
@@ -60,36 +59,28 @@ header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-cont
 .welcome p { font-size: .95rem; color: var(--muted); font-weight: 400; }
 
 .msg { line-height: 1.7; font-size: .95rem; width: 100%; padding: .5rem 0; display: flex; flex-direction: column; gap: .6rem; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
 .msg.user { background: var(--alt); padding: 1rem 1.2rem; border-radius: 16px; border: 1px solid var(--border); max-width: 85%; align-self: flex-start; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
 .msg.assistant { background: transparent; border: none; max-width: 100%; align-self: stretch; }
-
 .msg-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .8rem; color: var(--muted); margin-bottom: -2px; }
 .msg-content { display: flex; flex-direction: column; gap: 8px; }
 .msg-attachments-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
 .attachment-chip { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: .8rem; }
-
 .msg-actions { display: flex; gap: 8px; margin-top: 4px; font-size: .85rem; color: var(--muted); flex-wrap: wrap; }
 .msg-actions button { background: var(--surface); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; gap: 6px; font-size: .8rem; }
 .msg-actions button:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
 
 /* Foot & Input */
 .foot { padding: 1rem; max-width: 900px; width: 100%; margin: 0 auto; position: relative; display: flex; flex-direction: column; gap: 8px; }
-
 .attachments-preview-box { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 4px; }
 .preview-thumb { width: 60px; height: 60px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .preview-thumb .remove-file { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.7); color: #fff; width: 18px; height: 18px; border-radius: 50%; font-size: .7rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-
 .input-box { display: flex; gap: .5rem; align-items: flex-end; background: rgba(18, 16, 25, 0.95); border: 1px solid var(--border); border-radius: 20px; padding: .6rem .8rem; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
 textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 0; padding-top: 8px; font-size: .95rem; }
-
 .extra-actions { display: flex; align-items: center; gap: 4px; }
 .action-icon-btn { width: 40px; height: 40px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; cursor: pointer; transition: all .2s ease; }
 .action-icon-btn:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
 .action-icon-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
 .icon-btn { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 #send { background: var(--accent); color: #fff; }
 #send.stop-mode { background: var(--danger); }
@@ -106,34 +97,34 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .modal-body { display: flex; flex-direction: column; gap: 1rem; }
 .setting-group { display: flex; flex-direction: column; gap: 6px; }
 .setting-group label { font-size: .85rem; color: var(--muted); font-weight: 600; }
-.setting-group select, .setting-group input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem; font-size: .9rem; width: 100%; }
+.setting-group input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .85rem; font-size: .9rem; width: 100%; }
 
-.pass-wrap { position: relative; display: flex; align-items: center; width: 100%; gap: 8px; }
-.pass-wrap input { flex: 1; width: 100%; padding-inline-end: 2.6rem; background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding-block: .7rem; padding-inline-start: .7rem; }
-.eye-btn { position: absolute; inset-inline-end: .6rem; color: var(--muted); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+/* Password field + external eye button (no overlap) */
+.pass-row { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+.pass-field { flex: 1; min-width: 0; display: flex; align-items: center; background: var(--alt); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.pass-field input { flex: 1; min-width: 0; background: transparent; border: 0; padding: .7rem .85rem; font-size: .9rem; outline: none; }
+.eye-btn { width: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); border-inline-start: 1px solid var(--border); }
 .eye-btn:hover { color: var(--text); background: var(--surface); }
-.change-pass-btn { background: var(--alt); border: 1px solid var(--border); padding: .68rem .95rem; border-radius: 10px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.change-pass-btn { background: var(--alt); border: 1px solid var(--border); padding: 0 1rem; border-radius: 10px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
 .change-pass-btn:hover { border-color: var(--accent); color: var(--text); }
-.change-pass-box { display: none; flex-direction: column; gap: 8px; padding: .8rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-top: 4px; }
+.change-pass-box { display: none; flex-direction: column; gap: 8px; padding: .85rem; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin-top: 4px; }
 .change-pass-box.open { display: flex; }
 .change-pass-actions { display: flex; gap: 8px; justify-content: flex-end; }
-.change-pass-actions button { padding: .55rem .9rem; border-radius: 8px; font-size: .82rem; font-weight: 600; }
+.change-pass-actions button { padding: .55rem .95rem; border-radius: 8px; font-size: .82rem; font-weight: 600; }
 
 #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 15; display: none; }
 #toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: max-content; background: var(--alt); border: 1px solid var(--border); padding: .7rem 1.2rem; border-radius: 10px; z-index: 200; font-size: .88rem; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
 
-/* Voice recording overlay bar */
 .voice-bar { display: none; align-items: center; justify-content: space-between; background: var(--alt); border: 1px solid var(--accent); border-radius: 20px; padding: .8rem 1.2rem; animation: pulseGlow 1.5s infinite; }
 @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); } }
 
-@media(max-width: 768px) {
-  .sidebar { width: 85%; max-width: 320px; }
-}
+@media(max-width: 768px) { .sidebar { width: 85%; max-width: 320px; } }
 .msg-content pre { direction: ltr; overflow: auto; background: var(--surface); padding: .7rem; border-radius: 10px; }
 .msg-content ul, .msg-content ol { padding-inline-start: 1.4rem; }
 #thinkingMenu .menu-item.active { background: var(--accent); color: #fff; }
 #authScreen { position: fixed; inset: 0; z-index: 150; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 1rem; }
-#authScreen input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem; width: 100%; }
+#authScreen .pass-field { background: var(--alt); }
+#authScreen input[type="email"] { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .85rem; width: 100%; }
 
 .thinking-status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
 .thinking-timer { display: inline-flex; align-items: center; gap: 4px; font-size: .82rem; font-variant-numeric: tabular-nums; direction: ltr; color: var(--muted); }
@@ -154,7 +145,7 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
   <form class="modal" id="authForm" style="max-width:360px;">
     <div class="modal-header"><span>تسجيل الدخول إلى سند</span></div>
     <input id="authEmail" type="email" placeholder="البريد الإلكتروني" dir="ltr" required>
-    <div class="pass-wrap">
+    <div class="pass-field">
       <input id="authPassword" type="password" placeholder="كلمة المرور (6 أحرف أو أكثر)" dir="ltr" minlength="6" required>
       <button type="button" class="eye-btn" data-toggle-pass="authPassword" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار / إخفاء كلمة المرور"><i class="fa-regular fa-eye"></i></button>
     </div>
@@ -181,16 +172,22 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
         <input type="email" id="settingEmail" dir="ltr" placeholder="example@email.com">
       </div>
       <div class="setting-group">
-        <label>كلمة المرور</label>
-        <div class="pass-wrap">
-          <input type="password" id="settingCurrentPassword" dir="ltr" placeholder="••••••••">
-          <button type="button" class="eye-btn" data-toggle-pass="settingCurrentPassword" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار / إخفاء كلمة المرور"><i class="fa-regular fa-eye"></i></button>
+        <label>كلمة المرور الحالية</label>
+        <div class="pass-row">
+          <div class="pass-field">
+            <input type="password" id="settingCurrentPassword" dir="ltr" placeholder="كلمة المرور الحالية (إن وُجدت)">
+            <button type="button" class="eye-btn" data-toggle-pass="settingCurrentPassword" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار / إخفاء كلمة المرور"><i class="fa-regular fa-eye"></i></button>
+          </div>
           <button type="button" class="change-pass-btn" id="toggleChangePassBtn" onclick="toggleChangePassBox()">تغيير</button>
         </div>
         <div class="change-pass-box" id="changePassBox">
-          <div class="pass-wrap">
+          <div class="pass-field">
             <input type="password" id="newPasswordInput" dir="ltr" minlength="6" placeholder="كلمة المرور الجديدة (6 أحرف أو أكثر)">
             <button type="button" class="eye-btn" data-toggle-pass="newPasswordInput" title="إظهار / إخفاء كلمة المرور الجديدة" aria-label="إظهار / إخفاء كلمة المرور الجديدة"><i class="fa-regular fa-eye"></i></button>
+          </div>
+          <div class="pass-field">
+            <input type="password" id="confirmPasswordInput" dir="ltr" minlength="6" placeholder="تأكيد كلمة المرور الجديدة">
+            <button type="button" class="eye-btn" data-toggle-pass="confirmPasswordInput" title="إظهار / إخفاء تأكيد كلمة المرور" aria-label="إظهار / إخفاء تأكيد كلمة المرور"><i class="fa-regular fa-eye"></i></button>
           </div>
           <div class="change-pass-actions">
             <button type="button" style="background:var(--alt);color:var(--muted);" onclick="toggleChangePassBox(false)">إلغاء</button>
@@ -204,20 +201,16 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 </div>
 
 <div id="app">
-  <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <button id="newChatBtn" style="background:var(--accent);color:#fff;font-weight:700;padding:.8rem;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;"><i class="fa-solid fa-plus"></i> محادثة جديدة</button>
       <button class="action-icon-btn" onclick="toggleSidebar(false)" title="إغلاق"><i class="fa-solid fa-xmark"></i></button>
     </div>
-
     <div class="search-box">
       <i class="fa-solid fa-search" style="color:var(--muted);font-size:.85rem;"></i>
       <input type="text" id="searchChatsInput" placeholder="بحث في المحادثات..." oninput="filterChats(this.value)">
     </div>
-
     <div class="list" id="chatList"></div>
-
     <button class="menu-item" onclick="openSettings()" style="background:var(--surface); border:1px solid var(--border); justify-content:center; margin-top:auto;"><i class="fa-solid fa-gear"></i> الإعدادات</button>
     <button class="menu-item" id="logoutBtn" style="display:none;justify-content:center;"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
     <button class="menu-item" id="accountBtn" style="border:1px solid var(--border);"><i class="fa-solid fa-circle-user" style="font-size:1.4rem;"></i> <span id="accountName" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span></button>
@@ -232,7 +225,6 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
           <span id="currentModelTitle">سند</span>
         </div>
       </div>
-
       <div class="header-actions">
         <button class="action-icon-btn" id="modelSelectBtn" title="تغيير النموذج"><i class="fa-solid fa-chevron-down"></i></button>
         <button class="action-icon-btn" id="shareChatBtn" title="مشاركة المحادثة"><i class="fa-solid fa-share-nodes"></i></button>
@@ -316,9 +308,10 @@ const showToast = (msg) => {
   setTimeout(() => t.style.display = 'none', 3000);
 };
 
-// Eye toggle for password fields
 document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
     const input = $(btn.dataset.togglePass);
     if (!input) return;
     const isPass = input.type === 'password';
@@ -328,22 +321,33 @@ document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
   });
 });
 
+function resetEyeIcon(inputId) {
+  const input = $(inputId);
+  if (input) input.type = 'password';
+  const icon = document.querySelector(`[data-toggle-pass="${inputId}"] i`);
+  if (icon) icon.className = 'fa-regular fa-eye';
+}
+
 function toggleChangePassBox(force) {
   const box = $('changePassBox');
   const open = force !== undefined ? force : !box.classList.contains('open');
   box.classList.toggle('open', open);
   if (!open) {
     $('newPasswordInput').value = '';
-    $('newPasswordInput').type = 'password';
-    const icon = document.querySelector('[data-toggle-pass="newPasswordInput"] i');
-    if (icon) icon.className = 'fa-regular fa-eye';
+    $('confirmPasswordInput').value = '';
+    resetEyeIcon('newPasswordInput');
+    resetEyeIcon('confirmPasswordInput');
   }
 }
 
 async function applyPasswordChange() {
   const nextPass = $('newPasswordInput').value;
+  const confirmPass = $('confirmPasswordInput').value;
   if (!nextPass || nextPass.length < 6) {
     return showToast('كلمة المرور الجديدة يجب أن تكون 6 أحرف أو أكثر');
+  }
+  if (nextPass !== confirmPass) {
+    return showToast('تأكيد كلمة المرور غير مطابق');
   }
   const { error } = await supabaseClient.auth.updateUser({ password: nextPass });
   if (error) return showToast('خطأ: ' + error.message);
@@ -406,12 +410,7 @@ function handleFiles(files, type) {
   Array.from(files).forEach(file => {
     const reader = new FileReader();
     reader.onload = (e) => {
-      currentPendingAttachments.push({
-        name: file.name,
-        size: (file.size / 1024).toFixed(1) + ' KB',
-        type: type,
-        url: e.target.result
-      });
+      currentPendingAttachments.push({ name: file.name, size: (file.size / 1024).toFixed(1) + ' KB', type, url: e.target.result });
       renderAttachmentsPreview();
     };
     reader.readAsDataURL(file);
@@ -421,10 +420,7 @@ function handleFiles(files, type) {
 
 function renderAttachmentsPreview() {
   const box = $('attachmentsPreviewBox');
-  if(currentPendingAttachments.length === 0) {
-    box.innerHTML = '';
-    return;
-  }
+  if(currentPendingAttachments.length === 0) { box.innerHTML = ''; return; }
   box.innerHTML = currentPendingAttachments.map((att, idx) => `
     <div class="preview-thumb">
       ${att.type === 'image' ? `<img src="${att.url}">` : `<div style="font-size:.7rem; padding:4px; text-align:center; word-break:break-all;">${att.name}</div>`}
@@ -442,9 +438,7 @@ function triggerCamera() {
   showToast('جارٍ تفعيل الكاميرا...');
   setTimeout(() => {
     currentPendingAttachments.push({
-      name: 'camera_capture.jpg',
-      size: '340 KB',
-      type: 'image',
+      name: 'camera_capture.jpg', size: '340 KB', type: 'image',
       url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="%238b5cf6"><path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>'
     });
     renderAttachmentsPreview();
@@ -452,16 +446,8 @@ function triggerCamera() {
   $('toolsMenu').style.display = 'none';
 }
 
-$('micBtn').onclick = () => {
-  $('voiceBar').style.display = 'flex';
-  showToast('بدء التسجيل الصوتي...');
-};
-
-function cancelVoiceRecording() {
-  $('voiceBar').style.display = 'none';
-  showToast('تم إلغاء التسجيل');
-}
-
+$('micBtn').onclick = () => { $('voiceBar').style.display = 'flex'; showToast('بدء التسجيل الصوتي...'); };
+function cancelVoiceRecording() { $('voiceBar').style.display = 'none'; showToast('تم إلغاء التسجيل'); }
 function stopAndSendVoiceRecording() {
   $('voiceBar').style.display = 'none';
   $('userInput').value = "مرحباً، أود الاستفسار عن تفاصيل نظام الذكاء الاصطناعي وكيفية ربطه بالواجهة.";
@@ -482,47 +468,22 @@ function createNewChat() {
 }
 
 const textarea = $('userInput');
-textarea.oninput = function() {
-  this.style.height = 'auto';
-  this.style.height = (this.scrollHeight) + 'px';
-};
-
+textarea.oninput = function() { this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px'; };
 textarea.onkeydown = (e) => {
-  if(e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    if(isGenerating) stopGeneration();
-    else sendMessage();
-  }
+  if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if(isGenerating) stopGeneration(); else sendMessage(); }
 };
-
-$('send').onclick = () => {
-  if(isGenerating) stopGeneration();
-  else sendMessage();
-};
+$('send').onclick = () => { if(isGenerating) stopGeneration(); else sendMessage(); };
 
 function sendMessage() {
   if(isGenerating) return;
   const txt = textarea.value.trim();
   if(!txt && currentPendingAttachments.length === 0) return;
-
   const c = chats.find(x => x.id === currentId);
   if(c) {
-    const userMsg = {
-      role: 'user',
-      content: txt,
-      attachments: [...currentPendingAttachments],
-      timestamp: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
-    };
-
-    c.messages.push(userMsg);
-
-    textarea.value = '';
-    textarea.style.height = 'auto';
+    c.messages.push({ role: 'user', content: txt, attachments: [...currentPendingAttachments], timestamp: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) });
+    textarea.value = ''; textarea.style.height = 'auto';
     currentPendingAttachments = [];
-    renderAttachmentsPreview();
-    renderChats();
-    renderMessages();
-
+    renderAttachmentsPreview(); renderChats(); renderMessages();
     startAssistantGeneration(c);
   }
 }
@@ -539,37 +500,20 @@ async function callAI(body, signal) {
     body: JSON.stringify({ ...body, name: userName }),
     signal
   });
-  if(!r.ok) {
-    const d = await r.json().catch(() => ({}));
-    throw new Error(`${r.status}: ${d.error || d.message || r.statusText}`);
-  }
+  if(!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(`${r.status}: ${d.error || d.message || r.statusText}`); }
   return r;
 }
 
-const toHistory = (messages) => messages.map(m => ({
-  role: m.role,
-  content: m.content,
-  files: (m.attachments || []).map(a => a.name),
-  images: (m.attachments || []).filter(a => a.type === 'image').map(a => a.url)
-}));
+const toHistory = (messages) => messages.map(m => ({ role: m.role, content: m.content, files: (m.attachments || []).map(a => a.name), images: (m.attachments || []).filter(a => a.type === 'image').map(a => a.url) }));
 
 async function startAssistantGeneration(chatObj) {
   isGenerating = true;
   const sendBtn = $('send');
   sendBtn.innerHTML = '<i class="fa-solid fa-stop"></i>';
   sendBtn.classList.add('stop-mode');
-
-  const history = toHistory(chatObj.messages);
-  const reply = {
-    role: 'assistant',
-    content: '',
-    elapsed: '0.0s',
-    thinking: chatObj.thinking,
-    timestamp: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
-  };
+  const reply = { role: 'assistant', content: '', elapsed: '0.0s', thinking: chatObj.thinking, timestamp: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) };
   chatObj.messages.push(reply);
-  renderMessages();
-  saveChat(chatObj);
+  renderMessages(); saveChat(chatObj);
 
   const startTime = Date.now();
   const timerId = setInterval(() => {
@@ -580,7 +524,7 @@ async function startAssistantGeneration(chatObj) {
 
   const controller = activeGenerationController = new AbortController();
   try {
-    const r = await callAI({ messages: history, effort: EFFORTS[chatObj.thinking] }, controller.signal);
+    const r = await callAI({ messages: toHistory(chatObj.messages), effort: EFFORTS[chatObj.thinking] }, controller.signal);
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
     for(;;) {
@@ -604,12 +548,10 @@ async function startAssistantGeneration(chatObj) {
   }
   reply.elapsed = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
   clearInterval(timerId);
-  activeGenerationController = null;
-  isGenerating = false;
+  activeGenerationController = null; isGenerating = false;
   sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
   sendBtn.classList.remove('stop-mode');
-  renderMessages();
-  saveChat(chatObj);
+  renderMessages(); saveChat(chatObj);
 }
 
 function showStreaming(chatObj, reply) {
@@ -628,37 +570,17 @@ async function updateTitle(chatObj) {
   try {
     const history = toHistory(chatObj.messages).map(m => ({ role: m.role, content: m.content }));
     const { title } = await (await callAI({ mode: 'title', messages: history })).json();
-    if(title && !chatObj.renamed) {
-      chatObj.title = title;
-      saveChat(chatObj);
-      renderChats();
-    }
-  } catch(e) {
-    console.error(e);
-  }
+    if(title && !chatObj.renamed) { chatObj.title = title; saveChat(chatObj); renderChats(); }
+  } catch(e) { console.error(e); }
 }
 
-function stopGeneration() {
-  activeGenerationController?.abort();
-}
-
-function copyMsg(idx) {
-  const txt = chats.find(x => x.id === currentId).messages[idx].content;
-  navigator.clipboard.writeText(txt).then(() => showToast('تم نسخ النص بنجاح'));
-}
-
+function stopGeneration() { activeGenerationController?.abort(); }
+function copyMsg(idx) { navigator.clipboard.writeText(chats.find(x => x.id === currentId).messages[idx].content).then(() => showToast('تم نسخ النص بنجاح')); }
 function editMsg(index) {
   if(isGenerating) return;
   const c = chats.find(x => x.id === currentId);
-  if(c && c.messages[index]) {
-    textarea.value = c.messages[index].content;
-    c.messages.splice(index, c.messages.length - index);
-    saveChat(c);
-    renderMessages();
-    textarea.focus();
-  }
+  if(c && c.messages[index]) { textarea.value = c.messages[index].content; c.messages.splice(index, c.messages.length - index); saveChat(c); renderMessages(); textarea.focus(); }
 }
-
 function retryMsg() {
   if(isGenerating) return;
   const c = chats.find(x => x.id === currentId);
@@ -669,24 +591,15 @@ function retryMsg() {
     if(lastUserQuery) startAssistantGeneration(c);
   }
 }
-
 function speakMsg(idx) {
   const txt = chats.find(x => x.id === currentId).messages[idx].content;
-  if('speechSynthesis' in window) {
-    const utterance = new SpeechSynthesisUtterance(txt);
-    utterance.lang = 'ar-SA';
-    window.speechSynthesis.speak(utterance);
-    showToast('جارٍ قراءة النص بصوت مسموع...');
-  } else {
-    showToast('متصفحك لا يدعم قراءة النصوص');
-  }
+  if('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(txt); u.lang = 'ar-SA'; window.speechSynthesis.speak(u); showToast('جارٍ قراءة النص بصوت مسموع...'); }
+  else showToast('متصفحك لا يدعم قراءة النصوص');
 }
 
 function renderChats(filteredList) {
-  const list = $('chatList');
   const targetChats = filteredList || chats;
-
-  list.innerHTML = targetChats.map(c => `
+  $('chatList').innerHTML = targetChats.map(c => `
     <div class="item ${c.id === currentId ? 'active' : ''}" onclick="switchChat('${c.id}')">
       <span class="item-title">${esc(c.title)}</span>
       <div class="item-actions">
@@ -697,70 +610,35 @@ function renderChats(filteredList) {
   `).join('');
 }
 
-function switchChat(id) {
-  currentId = id;
-  markThinking();
-  renderChats();
-  renderMessages();
-  toggleSidebar(false);
-}
-
-function filterChats(query) {
-  const filtered = chats.filter(c => [c.title, ...c.messages.map(m => m.content)].some(t => t.toLowerCase().includes(query.trim().toLowerCase())));
-  renderChats(filtered);
-}
-
+function switchChat(id) { currentId = id; markThinking(); renderChats(); renderMessages(); toggleSidebar(false); }
+function filterChats(query) { renderChats(chats.filter(c => [c.title, ...c.messages.map(m => m.content)].some(t => t.toLowerCase().includes(query.trim().toLowerCase())))); }
 function renameChat(id) {
   const c = chats.find(x => x.id === id);
-  if(c) {
-    const newName = prompt('أدخل العنوان الجديد للمحادثة:', c.title);
-    if(newName) {
-      c.title = newName;
-      c.renamed = true;
-      saveChat(c);
-      renderChats();
-      showToast('تمت إعادة التسمية بنجاح');
-    }
-  }
+  if(c) { const newName = prompt('أدخل العنوان الجديد للمحادثة:', c.title); if(newName) { c.title = newName; c.renamed = true; saveChat(c); renderChats(); showToast('تمت إعادة التسمية بنجاح'); } }
 }
-
 function deleteChat(id) {
   if(confirm('هل أنت متأكد من حذف هذه المحادثة نهائياً؟')) {
     chats = chats.filter(x => x.id !== id);
     supabaseClient.from('sanad_chats').delete().eq('id', id).then(({ error }) => { if(error) showToast('تعذر الحذف: ' + error.message); });
-    if(chats.length === 0) createNewChat();
-    else if(currentId === id) currentId = chats[0].id;
-    renderChats();
-    renderMessages();
-    showToast('تم الحذف بنجاح');
+    if(chats.length === 0) createNewChat(); else if(currentId === id) currentId = chats[0].id;
+    renderChats(); renderMessages(); showToast('تم الحذف بنجاح');
   }
 }
 
 function renderMessages() {
   const cont = $('chatContainer');
   const activeChat = chats.find(x => x.id === currentId);
-
   if(!activeChat || activeChat.messages.length === 0) {
-    cont.innerHTML = `
-      <div class="welcome" id="welcomeMsg">
-        <span>أهلاً بك في نظام سند</span>
-        <p>تفضل بطرح سؤالك أو ابدأ محادثة جديدة بالأسفل</p>
-      </div>
-    `;
+    cont.innerHTML = `<div class="welcome" id="welcomeMsg"><span>أهلاً بك في نظام سند</span><p>تفضل بطرح سؤالك أو ابدأ محادثة جديدة بالأسفل</p></div>`;
     return;
   }
-
   cont.innerHTML = activeChat.messages.map((m, idx) => `
     <div class="msg ${m.role}">
       <div class="msg-header">
         <span>${m.role === 'user' ? 'أنت' : 'سند AI'} (${m.timestamp || ''}) ${m.role === 'assistant' && m.elapsed ? `<span class="thinking-timer" data-timer-idx="${idx}"><i class="fa-regular fa-clock"></i> ${esc(m.elapsed)}</span>` : ''}</span>
       </div>
       <div class="msg-content">
-        ${m.attachments && m.attachments.length > 0 ? `
-          <div class="msg-attachments-preview">
-            ${m.attachments.map(att => `<div class="attachment-chip"><i class="fa-solid ${att.type === 'image' ? 'fa-image' : 'fa-file'}"></i> ${esc(att.name)}</div>`).join('')}
-          </div>
-        ` : ''}
+        ${m.attachments && m.attachments.length > 0 ? `<div class="msg-attachments-preview">${m.attachments.map(att => `<div class="attachment-chip"><i class="fa-solid ${att.type === 'image' ? 'fa-image' : 'fa-file'}"></i> ${esc(att.name)}</div>`).join('')}</div>` : ''}
         <div ${m.role === 'user' ? 'style="white-space:pre-wrap"' : ''}>${m.role === 'user' ? esc(m.content) : (m.content ? DOMPurify.sanitize(marked.parse(m.content), { FORBID_TAGS: ['style', 'form'] }) : `<span class="thinking-status">جاري التفكير...</span>`)}</div>
       </div>
       <div class="msg-actions">
@@ -782,40 +660,27 @@ async function openSettings() {
   $('settingUsername').value = userName || user?.user_metadata?.name || '';
   $('settingEmail').value = user?.email || '';
   $('settingCurrentPassword').value = sessionPassword;
-  $('settingCurrentPassword').type = 'password';
-  const curIcon = document.querySelector('[data-toggle-pass="settingCurrentPassword"] i');
-  if (curIcon) curIcon.className = 'fa-regular fa-eye';
+  resetEyeIcon('settingCurrentPassword');
   toggleChangePassBox(false);
   $('settingsModal').style.display = 'flex';
   toggleSidebar(false);
 }
 
-function toggleSettings(force) {
-  $('settingsModal').style.display = force ? 'flex' : 'none';
-}
+function toggleSettings(force) { $('settingsModal').style.display = force ? 'flex' : 'none'; }
 
 async function saveSettings() {
   const nameVal = $('settingUsername').value.trim().slice(0, 30);
   const emailVal = $('settingEmail').value.trim();
-
   const updates = {};
   if (nameVal) updates.data = { name: nameVal };
-
   const { data: { user } } = await supabaseClient.auth.getUser();
   if (emailVal && emailVal !== (user?.email || '')) updates.email = emailVal;
-
   if (Object.keys(updates).length > 0) {
     const { data, error } = await supabaseClient.auth.updateUser(updates);
     if (error) return showToast('خطأ: ' + error.message);
-    if (nameVal) {
-      userName = nameVal;
-      $('accountName').textContent = userName || data.user?.email || 'ضيف';
-    }
-    if (updates.email) showToast('تم تحديث البريد (قد يتطلب تأكيداً من البريد)');
-    else showToast('تم حفظ التغييرات بنجاح');
-  } else {
-    showToast('لا توجد تغييرات لحفظها');
-  }
+    if (nameVal) { userName = nameVal; $('accountName').textContent = userName || data.user?.email || 'ضيف'; }
+    showToast(updates.email ? 'تم تحديث البريد (قد يتطلب تأكيداً من البريد)' : 'تم حفظ التغييرات بنجاح');
+  } else showToast('لا توجد تغييرات لحفظها');
   toggleSettings(false);
 }
 
@@ -827,10 +692,7 @@ let userId = null;
 async function saveChat(c) {
   if(!userId || !chats.includes(c)) return;
   const messages = c.messages.map(m => ({ ...m, attachments: (m.attachments || []).map(a => ({ name: a.name, type: a.type })) }));
-  const { error } = await supabaseClient.from('sanad_chats').upsert({
-    user_id: userId, id: c.id, title: c.title, updated_at: new Date().toISOString(),
-    data: { messages, thinking: c.thinking, renamed: !!c.renamed }
-  });
+  const { error } = await supabaseClient.from('sanad_chats').upsert({ user_id: userId, id: c.id, title: c.title, updated_at: new Date().toISOString(), data: { messages, thinking: c.thinking, renamed: !!c.renamed } });
   if(error) showToast('تعذر الحفظ: ' + error.message);
 }
 
@@ -856,21 +718,11 @@ $('signupBtn').onclick = async () => {
   const creds = credentials();
   const { data, error } = await supabaseClient.auth.signUp(creds);
   if(error) showToast('خطأ: ' + error.message);
-  else {
-    sessionPassword = creds.password;
-    if(!data.session) showToast('تحقق من بريدك الإلكتروني');
-  }
+  else { sessionPassword = creds.password; if(!data.session) showToast('تحقق من بريدك الإلكتروني'); }
 };
 
-$('guestBtn').onclick = async () => {
-  const { error } = await supabaseClient.auth.signInAnonymously();
-  if(error) showToast('خطأ: ' + error.message);
-};
-
-$('accountBtn').onclick = () => {
-  $('logoutBtn').style.display = $('logoutBtn').style.display === 'none' ? 'flex' : 'none';
-};
-
+$('guestBtn').onclick = async () => { const { error } = await supabaseClient.auth.signInAnonymously(); if(error) showToast('خطأ: ' + error.message); };
+$('accountBtn').onclick = () => { $('logoutBtn').style.display = $('logoutBtn').style.display === 'none' ? 'flex' : 'none'; };
 $('logoutBtn').onclick = async () => {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if(session?.user.is_anonymous && !confirm('أنت داخل كضيف، وإذا طلعت ما تقدر ترجع لمحادثاتك. تطلع؟')) return;
@@ -879,15 +731,11 @@ $('logoutBtn').onclick = async () => {
 };
 
 let userName = '';
-
 async function askName(user) {
   userName = user.user_metadata?.name || '';
   if(!userName) {
     userName = (prompt('وش اسمك؟') || '').trim().slice(0, 30);
-    if(userName) {
-      const { error } = await supabaseClient.auth.updateUser({ data: { name: userName } });
-      if(error) showToast('تعذر حفظ الاسم: ' + error.message);
-    }
+    if(userName) { const { error } = await supabaseClient.auth.updateUser({ data: { name: userName } }); if(error) showToast('تعذر حفظ الاسم: ' + error.message); }
   }
   $('settingUsername').value = userName || '';
   $('settingEmail').value = user.email || '';
