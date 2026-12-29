@@ -118,7 +118,11 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 @media(max-width: 768px) {
   .sidebar { width: 85%; max-width: 320px; }
 }
+.msg-content pre { direction: ltr; overflow: auto; background: var(--surface); padding: .7rem; border-radius: 10px; }
+.msg-content ul, .msg-content ol { padding-inline-start: 1.4rem; }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 </head>
 <body>
 
@@ -429,13 +433,12 @@ $('send').onclick = () => {
 };
 
 function sendMessage() {
+  if(isGenerating) return;
   const txt = textarea.value.trim();
   if(!txt && currentPendingAttachments.length === 0) return;
   
   const c = chats.find(x => x.id === currentId);
   if(c) {
-    if(c.messages.length === 0 && txt) c.title = txt.slice(0, 22);
-    
     const userMsg = {
       role: 'user',
       content: txt,
@@ -452,59 +455,117 @@ function sendMessage() {
     renderChats();
     renderMessages();
 
-    startAssistantGeneration(c, txt);
+    startAssistantGeneration(c);
   }
 }
 
-function startAssistantGeneration(chatObj, query) {
+const esc = (t) => String(t).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+const EFFORTS = { normal: 'fast', advanced: 'balanced', intensive: 'deep' };
+
+async function callAI(body, signal) {
+  let { data: { session } } = await supabaseClient.auth.getSession();
+  if(!session) {
+    const { data, error } = await supabaseClient.auth.signInAnonymously();
+    if(error) throw new Error(error.message);
+    session = data.session;
+  }
+  const r = await fetch(SUPABASE_URL + '/functions/v1/ai', {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal
+  });
+  if(!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    throw new Error(`${r.status}: ${d.error || d.message || r.statusText}`);
+  }
+  return r;
+}
+
+const toHistory = (messages) => messages.map(m => ({
+  role: m.role,
+  content: m.content,
+  files: (m.attachments || []).map(a => a.name),
+  images: (m.attachments || []).filter(a => a.type === 'image').map(a => a.url)
+}));
+
+async function startAssistantGeneration(chatObj) {
   isGenerating = true;
   const sendBtn = $('send');
   sendBtn.innerHTML = '<i class="fa-solid fa-stop"></i>';
   sendBtn.classList.add('stop-mode');
 
-  const assistantMsgIndex = chatObj.messages.push({
+  const history = toHistory(chatObj.messages);
+  const reply = {
     role: 'assistant',
     content: '',
     thinking: chatObj.thinking,
     timestamp: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
-  }) - 1;
-
+  };
+  chatObj.messages.push(reply);
   renderMessages();
 
-  let fullReply = `أهلاً بك. بناءً على استفسارك "${query || 'المرفق'}"، تم تفعيل وضع التفكير (${chatObj.thinking}) للوصول إلى أعلى دقة ممكنة وتحليل البيانات بشكل متكامل ومحترف.`;
-  
-  let currentLength = 0;
-  activeGenerationController = setInterval(() => {
-    currentLength += 5;
-    chatObj.messages[assistantMsgIndex].content = fullReply.slice(0, currentLength);
-    renderMessages();
-    
-    if(currentLength >= fullReply.length) {
-      stopGeneration();
+  const controller = activeGenerationController = new AbortController();
+  try {
+    const r = await callAI({ messages: history, effort: EFFORTS[chatObj.thinking] }, controller.signal);
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '';
+    for(;;) {
+      const { value, done } = await reader.read();
+      if(done) break;
+      const lines = (buffer + value).split('\n');
+      buffer = lines.pop();
+      for(const line of lines) {
+        if(!line.startsWith('data:') || line.includes('[DONE]')) continue;
+        const data = JSON.parse(line.slice(5));
+        if(data.error) throw new Error(data.error.message);
+        reply.content += data.choices?.[0]?.delta?.content ?? '';
+      }
+      renderMessages();
     }
-  }, 30);
+    if(!reply.content) throw new Error('رد فارغ');
+    updateTitle(chatObj);
+  } catch(e) {
+    if(e.name !== 'AbortError') reply.content += `\n\nخطأ: ${e.message}`;
+    else if(!reply.content) reply.content = 'تم إيقاف التوليد';
+  }
+  activeGenerationController = null;
+  isGenerating = false;
+  sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+  sendBtn.classList.remove('stop-mode');
+  renderMessages();
+}
+
+// عنوان المحادثة من موضوعها (أول رد وثالث رد)
+async function updateTitle(chatObj) {
+  const count = chatObj.messages.filter(m => m.role === 'user').length;
+  if(chatObj.renamed || (count !== 1 && count !== 3)) return;
+  try {
+    const history = toHistory(chatObj.messages).map(m => ({ role: m.role, content: m.content }));
+    const { title } = await (await callAI({ mode: 'title', messages: history })).json();
+    if(title && !chatObj.renamed) {
+      chatObj.title = title;
+      renderChats();
+    }
+  } catch(e) {
+    console.error(e);
+  }
 }
 
 function stopGeneration() {
-  if(activeGenerationController) {
-    clearInterval(activeGenerationController);
-    activeGenerationController = null;
-  }
-  isGenerating = false;
-  const sendBtn = $('send');
-  sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
-  sendBtn.classList.remove('stop-mode');
-  showToast('تم إيقاف التوليد');
+  activeGenerationController?.abort();
 }
 
 // Message Actions
-function copyMsg(txt) {
+function copyMsg(idx) {
+  const txt = chats.find(x => x.id === currentId).messages[idx].content;
   navigator.clipboard.writeText(txt).then(() => {
     showToast('تم نسخ النص بنجاح');
   });
 }
 
 function editMsg(index) {
+  if(isGenerating) return;
   const c = chats.find(x => x.id === currentId);
   if(c && c.messages[index]) {
     textarea.value = c.messages[index].content;
@@ -515,6 +576,7 @@ function editMsg(index) {
 }
 
 function retryMsg() {
+  if(isGenerating) return;
   const c = chats.find(x => x.id === currentId);
   if(c && c.messages.length > 0) {
     if(c.messages[c.messages.length - 1].role === 'assistant') {
@@ -523,12 +585,13 @@ function retryMsg() {
     const lastUserQuery = c.messages.reverse().find(m => m.role === 'user');
     c.messages.reverse();
     if(lastUserQuery) {
-      startAssistantGeneration(c, lastUserQuery.content);
+      startAssistantGeneration(c);
     }
   }
 }
 
-function speakMsg(txt) {
+function speakMsg(idx) {
+  const txt = chats.find(x => x.id === currentId).messages[idx].content;
   if('speechSynthesis' in window) {
     const utterance = new SpeechSynthesisUtterance(txt);
     utterance.lang = 'ar-SA';
@@ -546,7 +609,7 @@ function renderChats(filteredList) {
   
   list.innerHTML = targetChats.map(c => `
     <div class="item ${c.id === currentId ? 'active' : ''}" onclick="switchChat('${c.id}')">
-      <span class="item-title">${c.title}</span>
+      <span class="item-title">${esc(c.title)}</span>
       <div class="item-actions">
         <button class="item-action-btn" onclick="renameChat('${c.id}')" title="إعادة تسمية"><i class="fa-solid fa-pen"></i></button>
         <button class="item-action-btn" onclick="deleteChat('${c.id}')" title="حذف"><i class="fa-solid fa-trash"></i></button>
@@ -573,6 +636,7 @@ function renameChat(id) {
     const newName = prompt('أدخل العنوان الجديد للمحادثة:', c.title);
     if(newName) {
       c.title = newName;
+      c.renamed = true;
       renderChats();
       showToast('تمت إعادة التسمية بنجاح');
     }
@@ -612,18 +676,18 @@ function renderMessages() {
       <div class="msg-content">
         ${m.attachments && m.attachments.length > 0 ? `
           <div class="msg-attachments-preview">
-            ${m.attachments.map(att => `<div class="attachment-chip"><i class="fa-solid ${att.type === 'image' ? 'fa-image' : 'fa-file'}"></i> ${att.name}</div>`).join('')}
+            ${m.attachments.map(att => `<div class="attachment-chip"><i class="fa-solid ${att.type === 'image' ? 'fa-image' : 'fa-file'}"></i> ${esc(att.name)}</div>`).join('')}
           </div>
         ` : ''}
-        <div>${m.content}</div>
+        <div ${m.role === 'user' ? 'style="white-space:pre-wrap"' : ''}>${m.role === 'user' ? esc(m.content) : DOMPurify.sanitize(marked.parse(m.content || 'جاري التفكير...'), { FORBID_TAGS: ['style', 'form'] })}</div>
       </div>
       <div class="msg-actions">
-        <button onclick="copyMsg('${m.content.replace(/'/g, "\\'")}')"><i class="fa-solid fa-copy"></i> نسخ</button>
-        ${m.role === 'user' ? `<button onclick="editMsg(${idx})"><i class="fa-solid fa-pen"></i> تعديل</button>` : `
-          <button onclick="retryMsg()"><i class="fa-solid fa-rotate-right"></i> إعادة المحاولة</button>
-          <button onclick="speakMsg('${m.content.replace(/'/g, "\\'")}')"><i class="fa-solid fa-volume-high"></i> قراءة</button>
-          <button onclick="showToast('تم تقييم الإجابة بنجاح')"><i class="fa-solid fa-thumbs-up"></i></button>
-          <button onclick="showToast('شكراً لملاحظتك')"><i class="fa-solid fa-thumbs-down"></i></button>
+        <button onclick="copyMsg(${idx})" title="نسخ" aria-label="نسخ"><i class="fa-solid fa-copy"></i></button>
+        ${m.role === 'user' ? `<button onclick="editMsg(${idx})" title="تعديل" aria-label="تعديل"><i class="fa-solid fa-pen"></i></button>` : `
+          <button onclick="retryMsg()" title="إعادة المحاولة" aria-label="إعادة المحاولة"><i class="fa-solid fa-rotate-right"></i></button>
+          <button onclick="speakMsg(${idx})" title="قراءة" aria-label="قراءة"><i class="fa-solid fa-volume-high"></i></button>
+          <button onclick="showToast('تم تقييم الإجابة بنجاح')" title="أعجبني" aria-label="أعجبني"><i class="fa-solid fa-thumbs-up"></i></button>
+          <button onclick="showToast('شكراً لملاحظتك')" title="لم يعجبني" aria-label="لم يعجبني"><i class="fa-solid fa-thumbs-down"></i></button>
         `}
       </div>
     </div>
