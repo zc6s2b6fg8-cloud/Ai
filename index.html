@@ -2,224 +2,303 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سند</title>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/supabase.js"></script>
 <style>
-:root {
-  --bg: #07060b;
-  --surface: #121019;
-  --alt: #1c1827;
-  --border: #2c253d;
-  --text: #f3f0ff;
-  --muted: #9b93b0;
-  --accent: #8b5cf6;
-  --accent-hover: #7c3aed;
-  --danger: #ef4444;
-  --success: #22c55e;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Alexandria', sans-serif; -webkit-tap-highlight-color: transparent; }
-body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; overflow: hidden; position: relative; }
-button, input, textarea { font: inherit; color: inherit; background: none; border: 0; }
-button { cursor: pointer; transition: transform .15s ease, background .2s ease; }
-button:active { transform: scale(0.94); }
-:focus-visible { outline: 2px solid var(--accent); }
-
-.cinematic-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; opacity: 0.6; }
-.cloud-glow { position: absolute; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 70%); border-radius: 50%; filter: blur(80px); }
-
-#app { display: flex; width: 100%; height: 100%; position: relative; z-index: 1; }
-.sidebar { width: 300px; background: rgba(12, 10, 16, 0.98); backdrop-filter: blur(12px); border-inline-end: 1px solid var(--border); display: flex; flex-direction: column; padding: 1rem; gap: .8rem; position: absolute; inset-block: 0; right: -300px; z-index: 20; transition: right .3s ease; }
-.sidebar.open { right: 0; }
-.list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-.item { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .8rem; color: var(--muted); font-size: .88rem; cursor: pointer; min-height: 48px; gap: 8px; }
-.item.active, .item:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
-.item-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-
-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: transparent; }
-header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-content: space-between; font-weight: 600; border-bottom: 1px solid var(--border); background: rgba(18, 16, 25, 0.8); backdrop-filter: blur(10px); min-height: 60px; }
-.chat { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; max-width: 900px; width: 100%; margin: 0 auto; scroll-behavior: smooth; }
-.welcome { margin: auto; text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--text); }
-.msg { line-height: 1.7; font-size: .95rem; width: 100%; padding: .5rem 0; display: flex; flex-direction: column; gap: .4rem; }
-.msg.user { background: var(--alt); padding: .6rem 1rem; border-radius: 12px; border: 1px solid var(--border); max-width: 75%; align-self: flex-start; }
-.msg.assistant { background: transparent; border: none; }
-
-.foot { padding: 1rem; max-width: 900px; width: 100%; margin: 0 auto; position: relative; }
-.input-box { display: flex; gap: .5rem; align-items: flex-end; background: rgba(18, 16, 25, 0.95); border: 1px solid var(--border); border-radius: 24px; padding: .6rem .8rem; }
-textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 0; padding-top: 8px; font-size: .95rem; }
-.icon-btn { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-#send { background: var(--accent); color: #fff; }
-#plusBtn { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
-
-.tools-menu { position: absolute; bottom: 85px; right: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: .5rem; display: none; flex-direction: column; gap: 4px; z-index: 30; width: 240px; }
-.tool-item { display: flex; align-items: center; gap: 10px; padding: .8rem; border-radius: 10px; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
-.tool-item:hover { background: var(--alt); color: var(--text); }
-
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 1rem; }
-.modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 500px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-.form-group { display: flex; flex-direction: column; gap: .4rem; font-size: 0.88rem; }
-.form-group input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .8rem; color: var(--text); }
-
-#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 15; display: none; }
-#toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: max-content; background: var(--alt); border: 1px solid var(--border); padding: .7rem 1.2rem; border-radius: 10px; z-index: 200; font-size: .88rem; display: none; }
-
-@media(min-width: 768px) {
-  .sidebar { position: relative; right: 0; }
-  #menuBtn, #overlay { display: none !important; }
-}
+:root{--bg:#07060b;--surface:#121019;--alt:#1c1827;--border:#2c253d;--text:#f3f0ff;--muted:#9b93b0;--accent:#8b5cf6;--danger:#ef4444;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Alexandria',sans-serif}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);height:100dvh;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0}
+button,label{cursor:pointer}
+.field{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.7rem;width:100%}
+.primary{background:var(--accent);color:#fff;border-radius:12px;padding:.7rem;font-weight:600}
+.btn{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#auth{max-width:340px;width:92%;margin:18vh auto;display:flex;flex-direction:column;gap:.8rem;text-align:center}
+#app{display:flex;flex-direction:column;height:100%}
+#side{position:fixed;inset-block:0;right:-320px;width:300px;max-width:85%;background:var(--surface);border-inline-start:1px solid var(--border);z-index:20;display:flex;flex-direction:column;gap:.6rem;padding:1rem;transition:right .25s}
+#side.open{right:0}
+#overlay{position:fixed;inset:0;background:#0009;z-index:15}
+#list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:12px;padding:.6rem;font-size:.85rem;cursor:pointer}
+.item.active{border-color:var(--accent);background:var(--alt)}
+.item span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header{display:flex;align-items:center;justify-content:space-between;padding:.6rem 1rem;border-bottom:1px solid var(--border);font-weight:800}
+#chat{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:1rem;width:100%;max-width:900px;margin:0 auto}
+.msg{line-height:1.8;font-size:.92rem;overflow-wrap:anywhere}
+.msg.user{background:var(--alt);border:1px solid var(--border);border-radius:16px;padding:.8rem 1rem;align-self:flex-start;max-width:85%;white-space:pre-wrap}
+.msg img{display:block;max-width:220px;border-radius:10px;margin-top:6px}
+.msg pre{direction:ltr;overflow:auto;background:var(--surface);padding:.7rem;border-radius:10px}
+.msg ul,.msg ol{padding-inline-start:1.4rem}
+.acts{display:flex;gap:6px;margin-top:6px}
+.acts button{font-size:.72rem;border:1px solid var(--border);border-radius:8px;padding:3px 9px;color:var(--muted)}
+.foot{padding:.7rem;width:100%;max-width:900px;margin:0 auto}
+#bar{display:flex;gap:6px;align-items:flex-end;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:.5rem}
+#input{flex:1;min-width:0;resize:none;max-height:140px;outline:0;padding:.5rem 0}
+#send{background:var(--accent)}
+#send.stop{background:var(--danger)}
+#effort{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:4px 8px;font:inherit;font-size:.75rem;margin-bottom:6px}
+#fileName{font-size:.75rem;color:var(--muted);margin-inline-start:8px}
+#toast{position:fixed;top:12px;inset-inline:12px;margin:auto;max-width:420px;background:var(--alt);border:1px solid var(--border);border-radius:10px;padding:.6rem;text-align:center;z-index:50;font-size:.85rem}
 </style>
 </head>
 <body>
+<div id="toast" hidden></div>
 
-<div class="cinematic-bg"><div class="cloud-glow" style="top: -10%; right: -10%;"></div></div>
-<div id="toast"></div>
-<div id="overlay"></div>
+<form id="auth" hidden>
+  <h2>سند</h2>
+  <input id="email" class="field" type="email" placeholder="البريد الإلكتروني" dir="ltr" required>
+  <input id="password" class="field" type="password" placeholder="كلمة المرور" dir="ltr" required minlength="6">
+  <button class="primary">تسجيل الدخول</button>
+  <button type="button" id="signup">إنشاء حساب جديد</button>
+</form>
 
-<div id="settingsModal" class="modal-overlay">
-  <div class="modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700;">
-      <span>إعدادات الاتصال</span>
-      <button class="icon-btn" id="closeModalBtn" style="width:38px;height:38px;"><i class="fa-solid fa-xmark"></i></button>
+<div id="app" hidden>
+  <div id="overlay" hidden></div>
+  <aside id="side">
+    <button class="primary" id="newBtn">محادثة جديدة +</button>
+    <input class="field" id="search" placeholder="بحث في المحادثات...">
+    <div id="list"></div>
+    <button class="field" id="logout">تسجيل الخروج</button>
+  </aside>
+  <header>
+    <button class="btn" id="menuBtn" title="القائمة"><i class="fa-solid fa-bars"></i></button>
+    <span>سند</span>
+    <button class="btn" id="newTop" title="محادثة جديدة"><i class="fa-solid fa-plus"></i></button>
+  </header>
+  <div id="chat"></div>
+  <div class="foot">
+    <select id="effort">
+      <option value="fast">عادي (سريع)</option>
+      <option value="balanced">متقدم</option>
+      <option value="deep">مكثف</option>
+    </select>
+    <span id="fileName"></span>
+    <div id="bar">
+      <label class="btn" title="صورة"><i class="fa-solid fa-image"></i><input id="image" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+      <label class="btn" title="كاميرا"><i class="fa-solid fa-camera"></i><input id="camera" type="file" accept="image/*" capture="environment" hidden></label>
+      <textarea id="input" rows="1" placeholder="اكتب رسالتك..."></textarea>
+      <button class="btn" id="send" title="إرسال"><i class="fa-solid fa-arrow-up"></i></button>
     </div>
-    <div class="form-group"><label>REST URL</label><input type="text" id="sbUrlInput" value="https://btomgogghswckgpyjhvc.supabase.co"></div>
-    <div class="form-group"><label>Publishable Key</label><input type="password" id="sbKeyInput" value="sb_publishable_uQXH-n6Voz4AVaWWZQKO4A_1ZHmjWS9"></div>
-    <button class="icon-btn" id="saveSupabaseSettings" style="background:var(--accent);color:#fff;width:100%;border-radius:10px;">حفظ</button>
   </div>
 </div>
 
-<div id="app">
-  <aside class="sidebar" id="sidebar">
-    <button id="newChatBtn" style="background:var(--accent);color:#fff;font-weight:700;padding:.8rem;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;"><i class="fa-solid fa-plus"></i> محادثة جديدة</button>
-    <div class="list" id="chatList"></div>
-  </aside>
-  
-  <main>
-    <header>
-      <button class="icon-btn" id="menuBtn"><i class="fa-solid fa-bars"></i></button>
-      <div style="font-weight: 700; color: var(--accent);">سند</div>
-      <button class="icon-btn" id="settingsBtn"><i class="fa-solid fa-gear"></i></button>
-    </header>
-    
-    <div class="chat" id="chatContainer">
-      <div class="welcome" id="welcomeMsg">أهلاً بك، تفضل بطرح سؤالك</div>
-    </div>
-    
-    <div class="foot">
-      <div class="tools-menu" id="toolsMenu">
-        <div class="tool-item"><i class="fa-solid fa-camera"></i> تصوير</div>
-        <div class="tool-item"><i class="fa-solid fa-image"></i> صورة</div>
-      </div>
-      <div class="input-box">
-        <button class="icon-btn" id="plusBtn" type="button"><i class="fa-solid fa-plus"></i></button>
-        <textarea id="userInput" rows="1" placeholder="اكتب رسالتك هنا..."></textarea>
-        <button class="icon-btn" id="send" type="button"><i class="fa-solid fa-arrow-up"></i></button>
-      </div>
-    </div>
-  </main>
-</div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
-const $ = (id) => document.getElementById(id);
+const URL_ = 'https://btomgogghswckgpyjhvc.supabase.co';
+const KEY = 'sb_publishable_uQXH-n6Voz4AVaWWZQKO4A_1ZHmjWS9';
+const sb = supabase.createClient(URL_, KEY);
+const $ = id => document.getElementById(id);
+let user = null, chats = [], msgs = [], current = null, file = null, busy = false, ctrl = null;
 
-const SUPABASE_URL = "https://btomgogghswckgpyjhvc.supabase.co";
-const SUPABASE_KEY = "sb_publishable_uQXH-n6Voz4AVaWWZQKO4A_1ZHmjWS9";
+const toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').hidden = true, 4000); };
+const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const md = t => DOMPurify.sanitize(marked.parse(t), { FORBID_TAGS: ['style', 'form'] });
+const side = open => { $('side').classList.toggle('open', open); $('overlay').hidden = !open; };
 
-let supabaseClient = null;
-try {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-} catch(e) {
-  console.error("Supabase init error:", e);
+// عملية وحدة في كل مرة
+async function run(fn) {
+  if (busy) return toast('انتظر انتهاء العملية');
+  busy = true;
+  try { await fn(); } catch (e) { toast('خطأ: ' + e.message); } finally { busy = false; }
 }
 
-let chats = [{ id: '1', title: 'محادثة جديدة', messages: [] }];
-let currentId = '1';
+async function loadChats() {
+  chats = ok(await sb.from('chats').select('*').order('updated_at', { ascending: false }));
+  drawChats();
+}
 
-const showToast = (msg) => {
-  const t = $('toast');
-  t.textContent = msg;
-  t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 3000);
-};
+function drawChats() {
+  const q = $('search').value.trim().toLowerCase();
+  $('list').replaceChildren(...chats.filter(c => c.title.toLowerCase().includes(q)).map(c =>
+    el('div', { className: 'item' + (c.id === current ? ' active' : ''), onclick: () => run(() => openChat(c.id)) },
+      el('span', { textContent: c.title }),
+      el('button', { textContent: '✎', title: 'تسمية', onclick: e => { e.stopPropagation(); run(() => renameChat(c)); } }),
+      el('button', { textContent: '✕', title: 'حذف', onclick: e => { e.stopPropagation(); run(() => removeChat(c.id)); } })
+    )));
+}
 
-const toggleSidebar = (open) => {
-  $('sidebar').classList.toggle('open', open);
-  $('overlay').style.display = open ? 'block' : 'none';
-};
+async function openChat(id) {
+  msgs = ok(await sb.from('messages').select('*').eq('chat_id', id).order('created_at'));
+  current = id; side(false); drawChats(); await draw();
+}
 
-$('menuBtn').onclick = () => toggleSidebar(true);
-$('overlay').onclick = () => toggleSidebar(false);
-$('settingsBtn').onclick = () => $('settingsModal').style.display = 'flex';
-$('closeModalBtn').onclick = () => $('settingsModal').style.display = 'none';
+function newChat() {
+  run(async () => { current = null; msgs = []; side(false); drawChats(); await draw(); $('input').focus(); });
+}
 
-$('plusBtn').onclick = (e) => {
-  e.stopPropagation();
-  const m = $('toolsMenu');
-  m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
-};
-document.addEventListener('click', () => { $('toolsMenu').style.display = 'none'; });
+async function renameChat(c) {
+  const title = prompt('العنوان الجديد:', c.title)?.trim();
+  if (!title) return;
+  ok(await sb.from('chats').update({ title }).eq('id', c.id));
+  await loadChats();
+}
 
-$('newChatBtn').onclick = () => {
-  const newC = { id: Date.now().toString(), title: 'محادثة جديدة', messages: [] };
-  chats.unshift(newC);
-  currentId = newC.id;
-  renderChats();
-  renderMessages();
-  toggleSidebar(false);
-};
+async function removeFiles(rows) {
+  const paths = rows.map(m => m.file_path).filter(Boolean);
+  if (paths.length) ok(await sb.storage.from('media').remove(paths));
+}
 
-$('send').onclick = () => {
-  const txt = $('userInput').value.trim();
-  if(!txt) return;
-  
-  const c = chats.find(x => x.id === currentId);
-  if(c) {
-    if(c.messages.length === 0) c.title = txt.slice(0, 20);
-    c.messages.push({ role: 'user', content: txt });
-    c.messages.push({ role: 'assistant', content: 'أهلاً بك، لقد تلقيت رسالتك: ' + txt });
+async function removeChat(id) {
+  if (!confirm('متأكد من حذف المحادثة؟')) return;
+  await removeFiles(ok(await sb.from('messages').select('file_path').eq('chat_id', id)));
+  ok(await sb.from('chats').delete().eq('id', id));
+  if (id === current) { current = null; msgs = []; await draw(); }
+  await loadChats();
+}
+
+async function draw() {
+  if (!msgs.length) return $('chat').replaceChildren(el('div', { textContent: 'أهلاً بك، كيف أقدر أساعدك؟', style: 'margin:auto' }));
+  const nodes = await Promise.all(msgs.map(async (m, i) => {
+    const node = el('div', { className: 'msg ' + m.role, dir: 'auto' });
+    if (m.role === 'user') node.textContent = m.content;
+    else node.innerHTML = md(m.content);
+    if (m.file_path) {
+      const { data } = await sb.storage.from('media').createSignedUrl(m.file_path, 3600);
+      if (data) node.append(el('img', { src: data.signedUrl, alt: 'صورة مرفقة' }));
+    }
+    const acts = el('div', { className: 'acts' },
+      el('button', { textContent: 'نسخ', onclick: () => navigator.clipboard.writeText(m.content).then(() => toast('تم النسخ'), () => toast('تعذر النسخ')) }));
+    if (m.role === 'user') acts.append(el('button', { textContent: 'تعديل', onclick: () => run(() => editFrom(i)) }));
+    else acts.append(el('button', { textContent: 'قراءة', onclick: () => {
+      if (!window.speechSynthesis) return toast('متصفحك لا يدعم القراءة');
+      speechSynthesis.cancel();
+      speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(m.content), { lang: 'ar-SA' }));
+    } }));
+    if (i === msgs.length - 1) acts.append(el('button', { textContent: 'إعادة المحاولة', onclick: () => run(retry) }));
+    node.append(acts);
+    return node;
+  }));
+  $('chat').replaceChildren(...nodes);
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+
+// التعديل يحذف الرسالة وما بعدها ويرجع نصها لمربع الكتابة
+async function editFrom(i) {
+  if (!confirm('بتنحذف هذي الرسالة وكل اللي بعدها. تكمل؟')) return;
+  const removed = msgs.slice(i);
+  ok(await sb.from('messages').delete().in('id', removed.map(m => m.id)));
+  await removeFiles(removed);
+  $('input').value = removed[0].content;
+  msgs = msgs.slice(0, i);
+  await draw(); $('input').focus();
+}
+
+async function retry() {
+  const last = msgs.at(-1);
+  if (last.role === 'assistant') {
+    ok(await sb.from('messages').delete().eq('id', last.id));
+    msgs.pop(); await draw();
   }
-  $('userInput').value = '';
-  renderChats();
-  renderMessages();
-};
-
-function renderChats() {
-  const list = $('chatList');
-  list.innerHTML = chats.map(c => `
-    <div class="item ${c.id === currentId ? 'active' : ''}" onclick="switchChat('${c.id}')">
-      <span class="item-title">${c.title}</span>
-    </div>
-  `).join('');
+  await reply();
 }
 
-function switchChat(id) {
-  currentId = id;
-  renderChats();
-  renderMessages();
-  toggleSidebar(false);
+async function addMessage(role, content, file_path = null) {
+  msgs.push(ok(await sb.from('messages').insert({ chat_id: current, role, content, file_path }).select().single()));
+  ok(await sb.from('chats').update({ updated_at: new Date().toISOString() }).eq('id', current));
 }
 
-function renderMessages() {
-  const c = $('chatList').parentElement; // just container ref
-  const cont = $('chatContainer');
-  const activeChat = chats.find(x => x.id === currentId);
-  
-  if(!activeChat || activeChat.messages.length === 0) {
-    cont.innerHTML = '<div class="welcome">أهلاً بك، تفضل بطرح سؤالك</div>';
-    return;
+async function reply() {
+  const node = el('div', { className: 'msg assistant', dir: 'auto', textContent: 'جاري التفكير...' });
+  $('chat').append(node);
+  $('send').classList.add('stop');
+  $('send').innerHTML = '<i class="fa-solid fa-stop"></i>';
+  ctrl = new AbortController();
+  let text = '';
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(URL_ + '/functions/v1/ai', {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + session?.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'chat', chatId: current, effort: $('effort').value, styles: [{ name: 'عملي', weight: 3 }] }),
+      signal: ctrl.signal
+    });
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
+      throw new Error(`${r.status}: ${d.error || d.message || r.statusText}`);
+    }
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (buffer + value).split('\n'); buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data:') || line.includes('[DONE]')) continue;
+        const data = JSON.parse(line.slice(5));
+        if (data.error) throw new Error(data.error.message);
+        text += data.choices?.[0]?.delta?.content ?? '';
+      }
+      if (text) node.innerHTML = md(text);
+      $('chat').scrollTop = $('chat').scrollHeight;
+    }
+    if (!text) throw new Error('رد فارغ');
+    await addMessage('assistant', text);
+  } catch (e) {
+    if (e.name !== 'AbortError') throw e;
+    if (text) await addMessage('assistant', text + ' (مُتوقف)');
+  } finally {
+    ctrl = null;
+    $('send').classList.remove('stop');
+    $('send').innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+    await draw();
+    await loadChats();
   }
-  
-  cont.innerHTML = activeChat.messages.map(m => `
-    <div class="msg ${m.role}">
-      <div>${m.content}</div>
-    </div>
-  `).join('');
-  cont.scrollTop = cont.scrollHeight;
 }
 
-renderChats();
+async function send() {
+  const text = $('input').value.trim() || (file ? 'وش في هالصورة؟' : '');
+  if (!text) return;
+  if (!current) current = ok(await sb.from('chats').insert({ title: text.slice(0, 25) }).select().single()).id;
+  let path = null;
+  if (file) {
+    toast('جاري رفع الصورة...');
+    path = `${user.id}/${crypto.randomUUID()}.${file.type.split('/')[1]}`;
+    ok(await sb.storage.from('media').upload(path, file));
+  }
+  await addMessage('user', text, path);
+  $('input').value = ''; setFile(null);
+  await draw(); await reply();
+}
+
+function setFile(f) {
+  if (f && (f.size > 5 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(f.type))) { toast('الصورة لازم PNG أو JPG أو WEBP وأقل من 5 ميجا'); f = null; }
+  file = f; $('image').value = ''; $('camera').value = '';
+  $('fileName').textContent = f ? '📎 ' + f.name + ' (اضغط للإزالة)' : '';
+}
+
+$('image').onchange = () => setFile($('image').files[0]);
+$('camera').onchange = () => setFile($('camera').files[0]);
+$('fileName').onclick = () => setFile(null);
+$('send').onclick = () => ctrl ? ctrl.abort() : run(send);
+$('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(send); } };
+$('menuBtn').onclick = () => side(true);
+$('overlay').onclick = () => side(false);
+$('newBtn').onclick = newChat;
+$('newTop').onclick = newChat;
+$('search').oninput = drawChats;
+$('logout').onclick = () => run(async () => ok(await sb.auth.signOut({ scope: 'local' })));
+
+const credentials = () => ({ email: $('email').value.trim(), password: $('password').value });
+$('auth').onsubmit = e => { e.preventDefault(); run(async () => ok(await sb.auth.signInWithPassword(credentials()))); };
+$('signup').onclick = () => { if ($('auth').reportValidity()) run(async () => {
+  const data = ok(await sb.auth.signUp(credentials()));
+  if (!data.session) toast('تحقق من بريدك الإلكتروني');
+}); };
+
+sb.auth.onAuthStateChange((_e, session) => setTimeout(() => {
+  const next = session?.user ?? null;
+  $('auth').hidden = !!next; $('app').hidden = !next;
+  if (next?.id === user?.id) return;
+  if (user) return location.reload();
+  user = next;
+  run(async () => { await draw(); await loadChats(); });
+}, 0));
 </script>
 </body>
 </html>
-
