@@ -30,7 +30,7 @@ button:active { transform: scale(0.94); }
 .cinematic-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; opacity: 0.7; }
 .cloud-glow { position: absolute; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 70%); border-radius: 50%; filter: blur(80px); }
 
-#app { display: flex; width: 100%; height: 100%; position: relative; }
+#app { display: flex; width: 100%; height: 100%; position: relative; z-index: 1; }
 
 /* Sidebar */
 .sidebar { width: 300px; background: rgba(12, 10, 16, 0.98); backdrop-filter: blur(12px); border-inline-end: 1px solid var(--border); display: flex; flex-direction: column; padding: 1rem; gap: .8rem; position: absolute; inset-block: 0; right: -300px; z-index: 20; transition: right .3s ease; }
@@ -47,7 +47,8 @@ button:active { transform: scale(0.94); }
 .item-action-btn { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: .8rem; color: var(--muted); }
 .item-action-btn:hover { background: var(--border); color: var(--text); }
 
-/* Main Chat Area */
+/* Workspace: Main + Side Preview */
+.workspace { flex: 1; min-width: 0; display: flex; height: 100%; }
 main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: transparent; }
 header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-content: space-between; font-weight: 600; border-bottom: 1px solid var(--border); background: rgba(18, 16, 25, 0.8); backdrop-filter: blur(10px); min-height: 60px; }
 .logo-area { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.2rem; color: var(--text); }
@@ -55,6 +56,7 @@ header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-cont
 .header-actions { display: flex; align-items: center; gap: 8px; }
 
 .chat { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; width: 100%; padding-inline: max(1.5rem, calc((100% - 900px) / 2 + 1.5rem)); }
+.workspace.preview-open .chat { padding-inline: 1.25rem; }
 .welcome { margin: auto; text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--text); display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .welcome p { font-size: .95rem; color: var(--muted); font-weight: 400; }
 
@@ -68,6 +70,17 @@ header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-cont
 .msg-actions { display: flex; gap: 8px; margin-top: 4px; font-size: .85rem; color: var(--muted); flex-wrap: wrap; }
 .msg-actions button { background: var(--surface); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; gap: 6px; font-size: .8rem; }
 .msg-actions button:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
+.msg-actions .preview-trigger { background: rgba(139, 92, 246, 0.16); border-color: var(--accent); color: var(--text); font-weight: 600; }
+
+/* Side Preview Drawer (Sanad Brand) */
+.preview-pane { display: none; width: 48%; max-width: 720px; min-width: 320px; border-inline-start: 1px solid var(--border); background: rgba(18, 16, 25, 0.96); backdrop-filter: blur(14px); flex-direction: column; }
+.workspace.preview-open .preview-pane { display: flex; }
+.preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: .8rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface); min-height: 60px; }
+.preview-title { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 700; color: var(--text); }
+.preview-badge { font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: rgba(139, 92, 246, 0.2); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.45); }
+.preview-controls { display: flex; align-items: center; gap: 6px; }
+.preview-frame-wrap { flex: 1; padding: .75rem; background: var(--bg); display: flex; }
+#previewFrame { width: 100%; height: 100%; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 
 /* Foot & Input */
 .foot { padding: 1rem; max-width: 900px; width: 100%; margin: 0 auto; position: relative; display: flex; flex-direction: column; gap: 8px; }
@@ -99,7 +112,6 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .setting-group label { font-size: .85rem; color: var(--muted); font-weight: 600; }
 .setting-group input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .85rem; font-size: .9rem; width: 100%; }
 
-/* Password field + external eye button (no overlap) */
 .pass-row { display: flex; align-items: stretch; gap: 8px; width: 100%; }
 .pass-field { flex: 1; min-width: 0; display: flex; align-items: center; background: var(--alt); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .pass-field input { flex: 1; min-width: 0; background: transparent; border: 0; padding: .7rem .85rem; font-size: .9rem; outline: none; }
@@ -118,8 +130,12 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .voice-bar { display: none; align-items: center; justify-content: space-between; background: var(--alt); border: 1px solid var(--accent); border-radius: 20px; padding: .8rem 1.2rem; animation: pulseGlow 1.5s infinite; }
 @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); } }
 
+@media(max-width: 900px) {
+  .workspace.preview-open { flex-direction: column; }
+  .preview-pane { width: 100%; max-width: none; height: 50%; border-inline-start: 0; border-top: 1px solid var(--border); }
+}
 @media(max-width: 768px) { .sidebar { width: 85%; max-width: 320px; } }
-.msg-content pre { direction: ltr; overflow: auto; background: var(--surface); padding: .7rem; border-radius: 10px; }
+.msg-content pre { direction: ltr; overflow: auto; background: var(--surface); padding: .7rem; border-radius: 10px; border: 1px solid var(--border); }
 .msg-content ul, .msg-content ol { padding-inline-start: 1.4rem; }
 #thinkingMenu .menu-item.active { background: var(--accent); color: #fff; }
 #authScreen { position: fixed; inset: 0; z-index: 150; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 1rem; }
@@ -216,67 +232,87 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
     <button class="menu-item" id="accountBtn" style="border:1px solid var(--border);"><i class="fa-solid fa-circle-user" style="font-size:1.4rem;"></i> <span id="accountName" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span></button>
   </aside>
 
-  <main>
-    <header>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <button class="action-icon-btn" id="menuToggleBtn" title="القائمة الجانبية"><i class="fa-solid fa-bars"></i></button>
-        <div class="logo-area">
-          <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
-          <span id="currentModelTitle">سند</span>
+  <div class="workspace" id="workspace">
+    <main>
+      <header>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="action-icon-btn" id="menuToggleBtn" title="القائمة الجانبية"><i class="fa-solid fa-bars"></i></button>
+          <div class="logo-area">
+            <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+            <span id="currentModelTitle">سند</span>
+          </div>
         </div>
-      </div>
-      <div class="header-actions">
-        <button class="action-icon-btn" id="modelSelectBtn" title="تغيير النموذج"><i class="fa-solid fa-chevron-down"></i></button>
-        <button class="action-icon-btn" id="shareChatBtn" title="مشاركة المحادثة"><i class="fa-solid fa-share-nodes"></i></button>
-        <button class="action-icon-btn" id="newChatTopBtn" title="محادثة جديدة"><i class="fa-solid fa-plus"></i></button>
-      </div>
-    </header>
-
-    <div class="chat" id="chatContainer">
-      <div class="welcome" id="welcomeMsg">
-        <span>أهلاً بك في نظام سند</span>
-        <p>تفضل بطرح سؤالك أو ابدأ محادثة جديدة بالأسفل</p>
-      </div>
-    </div>
-
-    <div class="foot">
-      <div class="voice-bar" id="voiceBar">
-        <div style="display:flex; align-items:center; gap:10px; color:var(--accent);">
-          <i class="fa-solid fa-microphone-lines fa-bounce"></i>
-          <span id="voiceStatusText">جاري الاستماع والتسجيل...</span>
+        <div class="header-actions">
+          <button class="action-icon-btn" id="modelSelectBtn" title="تغيير النموذج"><i class="fa-solid fa-chevron-down"></i></button>
+          <button class="action-icon-btn" id="shareChatBtn" title="مشاركة المحادثة"><i class="fa-solid fa-share-nodes"></i></button>
+          <button class="action-icon-btn" id="newChatTopBtn" title="محادثة جديدة"><i class="fa-solid fa-plus"></i></button>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button class="action-icon-btn" onclick="cancelVoiceRecording()" title="إلغاء"><i class="fa-solid fa-xmark"></i></button>
-          <button class="action-icon-btn active" onclick="stopAndSendVoiceRecording()" title="إرسال"><i class="fa-solid fa-check"></i></button>
+      </header>
+
+      <div class="chat" id="chatContainer">
+        <div class="welcome" id="welcomeMsg">
+          <span>أهلاً بك في نظام سند</span>
+          <p>تفضل بطرح سؤالك أو ابدأ محادثة جديدة بالأسفل</p>
         </div>
       </div>
 
-      <div class="attachments-preview-box" id="attachmentsPreviewBox"></div>
-
-      <div class="dropdown-menu" id="toolsMenu">
-        <label class="menu-item" style="cursor:pointer;"><i class="fa-solid fa-image"></i> إرفاق صور <input type="file" id="imageInput" accept="image/*" multiple style="display:none"></label>
-        <label class="menu-item" style="cursor:pointer;"><i class="fa-solid fa-file-arrow-up"></i> رفع ملفات (PDF, Word) <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx" multiple style="display:none"></label>
-        <button class="menu-item" onclick="triggerCamera()"><i class="fa-solid fa-camera"></i> التقاط بالكاميرا</button>
-      </div>
-
-      <div class="dropdown-menu" id="thinkingMenu" style="right: 50px; width: 220px;">
-        <div style="padding: 6px 10px; font-size:0.75rem; color:var(--muted); font-weight:700;">مستوى التفكير</div>
-        <button class="menu-item" onclick="setThinkingLevel('normal')"><i class="fa-solid fa-bolt"></i> عادي</button>
-        <button class="menu-item" onclick="setThinkingLevel('advanced')"><i class="fa-solid fa-brain"></i> متقدم</button>
-        <button class="menu-item" onclick="setThinkingLevel('intensive')"><i class="fa-solid fa-microchip"></i> مكثف</button>
-      </div>
-
-      <div class="input-box">
-        <div class="extra-actions">
-          <button class="action-icon-btn" id="plusBtn" type="button" title="مرفقات"><i class="fa-solid fa-plus"></i></button>
-          <button class="action-icon-btn" id="thinkingBtn" type="button" title="مستوى التفكير"><i class="fa-solid fa-brain"></i></button>
+      <div class="foot">
+        <div class="voice-bar" id="voiceBar">
+          <div style="display:flex; align-items:center; gap:10px; color:var(--accent);">
+            <i class="fa-solid fa-microphone-lines fa-bounce"></i>
+            <span id="voiceStatusText">جاري الاستماع والتسجيل...</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="action-icon-btn" onclick="cancelVoiceRecording()" title="إلغاء"><i class="fa-solid fa-xmark"></i></button>
+            <button class="action-icon-btn active" onclick="stopAndSendVoiceRecording()" title="إرسال"><i class="fa-solid fa-check"></i></button>
+          </div>
         </div>
-        <textarea id="userInput" rows="1" placeholder="اكتب رسالتك هنا... (Shift + Enter لسطر جديد)"></textarea>
-        <button class="action-icon-btn" id="micBtn" type="button" title="تسجيل صوتي"><i class="fa-solid fa-microphone"></i></button>
-        <button class="icon-btn" id="send" type="button" title="إرسال"><i class="fa-solid fa-arrow-up"></i></button>
+
+        <div class="attachments-preview-box" id="attachmentsPreviewBox"></div>
+
+        <div class="dropdown-menu" id="toolsMenu">
+          <label class="menu-item" style="cursor:pointer;"><i class="fa-solid fa-image"></i> إرفاق صور <input type="file" id="imageInput" accept="image/*" multiple style="display:none"></label>
+          <label class="menu-item" style="cursor:pointer;"><i class="fa-solid fa-file-arrow-up"></i> رفع ملفات (PDF, Word) <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx" multiple style="display:none"></label>
+          <button class="menu-item" onclick="triggerCamera()"><i class="fa-solid fa-camera"></i> التقاط بالكاميرا</button>
+        </div>
+
+        <div class="dropdown-menu" id="thinkingMenu" style="right: 50px; width: 220px;">
+          <div style="padding: 6px 10px; font-size:0.75rem; color:var(--muted); font-weight:700;">مستوى التفكير</div>
+          <button class="menu-item" onclick="setThinkingLevel('normal')"><i class="fa-solid fa-bolt"></i> عادي</button>
+          <button class="menu-item" onclick="setThinkingLevel('advanced')"><i class="fa-solid fa-brain"></i> متقدم</button>
+          <button class="menu-item" onclick="setThinkingLevel('intensive')"><i class="fa-solid fa-microchip"></i> مكثف</button>
+        </div>
+
+        <div class="input-box">
+          <div class="extra-actions">
+            <button class="action-icon-btn" id="plusBtn" type="button" title="مرفقات"><i class="fa-solid fa-plus"></i></button>
+            <button class="action-icon-btn" id="thinkingBtn" type="button" title="مستوى التفكير"><i class="fa-solid fa-brain"></i></button>
+          </div>
+          <textarea id="userInput" rows="1" placeholder="اكتب رسالتك هنا... (Shift + Enter لسطر جديد)"></textarea>
+          <button class="action-icon-btn" id="micBtn" type="button" title="تسجيل صوتي"><i class="fa-solid fa-microphone"></i></button>
+          <button class="icon-btn" id="send" type="button" title="إرسال"><i class="fa-solid fa-arrow-up"></i></button>
+        </div>
       </div>
-    </div>
-  </main>
+    </main>
+
+    <section class="preview-pane" id="previewPane" aria-label="معاينة الكود">
+      <div class="preview-head">
+        <div class="preview-title">
+          <i class="fa-solid fa-eye" style="color:var(--accent);"></i>
+          <span>معاينة سند</span>
+          <span class="preview-badge">HTML</span>
+        </div>
+        <div class="preview-controls">
+          <button class="action-icon-btn" onclick="reloadPreview()" title="إعادة تحميل"><i class="fa-solid fa-rotate-right"></i></button>
+          <button class="action-icon-btn" onclick="openPreviewInTab()" title="فتح في تبويب"><i class="fa-solid fa-up-right-from-square"></i></button>
+          <button class="action-icon-btn" onclick="closePreview()" title="إغلاق المعاينة"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="preview-frame-wrap">
+        <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+      </div>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -300,6 +336,7 @@ let currentPendingAttachments = [];
 let isGenerating = false;
 let activeGenerationController = null;
 let sessionPassword = '';
+let activePreviewHtml = '';
 
 const showToast = (msg) => {
   const t = $('toast');
@@ -307,6 +344,43 @@ const showToast = (msg) => {
   t.style.display = 'block';
   setTimeout(() => t.style.display = 'none', 3000);
 };
+
+// Extract previewable HTML from assistant markdown
+function extractHtmlForPreview(content) {
+  if (!content) return '';
+  const fenced = content.match(/```(?:html|htm)\s*([\s\S]*?)```/i);
+  if (fenced && fenced[1]) return fenced[1].trim();
+  if (/<!doctype html|<html[\s>]/i.test(content)) return content.trim();
+  return '';
+}
+
+function openPreview(msgIdx) {
+  const activeChat = chats.find(x => x.id === currentId);
+  const msg = activeChat?.messages?.[msgIdx];
+  const html = extractHtmlForPreview(msg?.content || '');
+  if (!html) return showToast('لا يوجد كود HTML للمعاينة في هذه الرسالة');
+  activePreviewHtml = html;
+  $('workspace').classList.add('preview-open');
+  reloadPreview();
+}
+
+function reloadPreview() {
+  const frame = $('previewFrame');
+  if (!frame || !activePreviewHtml) return;
+  frame.srcdoc = activePreviewHtml;
+}
+
+function openPreviewInTab() {
+  if (!activePreviewHtml) return;
+  const blob = new Blob([activePreviewHtml], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank', 'noopener');
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function closePreview() {
+  $('workspace').classList.remove('preview-open');
+}
 
 document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
   btn.addEventListener('click', (e) => {
@@ -343,12 +417,8 @@ function toggleChangePassBox(force) {
 async function applyPasswordChange() {
   const nextPass = $('newPasswordInput').value;
   const confirmPass = $('confirmPasswordInput').value;
-  if (!nextPass || nextPass.length < 6) {
-    return showToast('كلمة المرور الجديدة يجب أن تكون 6 أحرف أو أكثر');
-  }
-  if (nextPass !== confirmPass) {
-    return showToast('تأكيد كلمة المرور غير مطابق');
-  }
+  if (!nextPass || nextPass.length < 6) return showToast('كلمة المرور الجديدة يجب أن تكون 6 أحرف أو أكثر');
+  if (nextPass !== confirmPass) return showToast('تأكيد كلمة المرور غير مطابق');
   const { error } = await supabaseClient.auth.updateUser({ password: nextPass });
   if (error) return showToast('خطأ: ' + error.message);
   sessionPassword = nextPass;
@@ -632,26 +702,30 @@ function renderMessages() {
     cont.innerHTML = `<div class="welcome" id="welcomeMsg"><span>أهلاً بك في نظام سند</span><p>تفضل بطرح سؤالك أو ابدأ محادثة جديدة بالأسفل</p></div>`;
     return;
   }
-  cont.innerHTML = activeChat.messages.map((m, idx) => `
-    <div class="msg ${m.role}">
-      <div class="msg-header">
-        <span>${m.role === 'user' ? 'أنت' : 'سند AI'} (${m.timestamp || ''}) ${m.role === 'assistant' && m.elapsed ? `<span class="thinking-timer" data-timer-idx="${idx}"><i class="fa-regular fa-clock"></i> ${esc(m.elapsed)}</span>` : ''}</span>
+  cont.innerHTML = activeChat.messages.map((m, idx) => {
+    const canPreview = m.role === 'assistant' && !!extractHtmlForPreview(m.content);
+    return `
+      <div class="msg ${m.role}">
+        <div class="msg-header">
+          <span>${m.role === 'user' ? 'أنت' : 'سند AI'} (${m.timestamp || ''}) ${m.role === 'assistant' && m.elapsed ? `<span class="thinking-timer" data-timer-idx="${idx}"><i class="fa-regular fa-clock"></i> ${esc(m.elapsed)}</span>` : ''}</span>
+        </div>
+        <div class="msg-content">
+          ${m.attachments && m.attachments.length > 0 ? `<div class="msg-attachments-preview">${m.attachments.map(att => `<div class="attachment-chip"><i class="fa-solid ${att.type === 'image' ? 'fa-image' : 'fa-file'}"></i> ${esc(att.name)}</div>`).join('')}</div>` : ''}
+          <div ${m.role === 'user' ? 'style="white-space:pre-wrap"' : ''}>${m.role === 'user' ? esc(m.content) : (m.content ? DOMPurify.sanitize(marked.parse(m.content), { FORBID_TAGS: ['style', 'form'] }) : `<span class="thinking-status">جاري التفكير...</span>`)}</div>
+        </div>
+        <div class="msg-actions">
+          <button onclick="copyMsg(${idx})" title="نسخ" aria-label="نسخ"><i class="fa-solid fa-copy"></i></button>
+          ${m.role === 'user' ? `<button onclick="editMsg(${idx})" title="تعديل" aria-label="تعديل"><i class="fa-solid fa-pen"></i></button>` : `
+            ${canPreview ? `<button class="preview-trigger" onclick="openPreview(${idx})" title="معاينة"><i class="fa-solid fa-eye"></i> معاينة</button>` : ''}
+            <button onclick="retryMsg()" title="إعادة المحاولة" aria-label="إعادة المحاولة"><i class="fa-solid fa-rotate-right"></i></button>
+            <button onclick="speakMsg(${idx})" title="قراءة" aria-label="قراءة"><i class="fa-solid fa-volume-high"></i></button>
+            <button onclick="showToast('تم تقييم الإجابة بنجاح')" title="أعجبني" aria-label="أعجبني"><i class="fa-solid fa-thumbs-up"></i></button>
+            <button onclick="showToast('شكراً لملاحظتك')" title="لم يعجبني" aria-label="لم يعجبني"><i class="fa-solid fa-thumbs-down"></i></button>
+          `}
+        </div>
       </div>
-      <div class="msg-content">
-        ${m.attachments && m.attachments.length > 0 ? `<div class="msg-attachments-preview">${m.attachments.map(att => `<div class="attachment-chip"><i class="fa-solid ${att.type === 'image' ? 'fa-image' : 'fa-file'}"></i> ${esc(att.name)}</div>`).join('')}</div>` : ''}
-        <div ${m.role === 'user' ? 'style="white-space:pre-wrap"' : ''}>${m.role === 'user' ? esc(m.content) : (m.content ? DOMPurify.sanitize(marked.parse(m.content), { FORBID_TAGS: ['style', 'form'] }) : `<span class="thinking-status">جاري التفكير...</span>`)}</div>
-      </div>
-      <div class="msg-actions">
-        <button onclick="copyMsg(${idx})" title="نسخ" aria-label="نسخ"><i class="fa-solid fa-copy"></i></button>
-        ${m.role === 'user' ? `<button onclick="editMsg(${idx})" title="تعديل" aria-label="تعديل"><i class="fa-solid fa-pen"></i></button>` : `
-          <button onclick="retryMsg()" title="إعادة المحاولة" aria-label="إعادة المحاولة"><i class="fa-solid fa-rotate-right"></i></button>
-          <button onclick="speakMsg(${idx})" title="قراءة" aria-label="قراءة"><i class="fa-solid fa-volume-high"></i></button>
-          <button onclick="showToast('تم تقييم الإجابة بنجاح')" title="أعجبني" aria-label="أعجبني"><i class="fa-solid fa-thumbs-up"></i></button>
-          <button onclick="showToast('شكراً لملاحظتك')" title="لم يعجبني" aria-label="لم يعجبني"><i class="fa-solid fa-thumbs-down"></i></button>
-        `}
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
   cont.scrollTop = cont.scrollHeight;
 }
 
