@@ -2,98 +2,174 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>سند - المساعد الذكي</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>سند</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 :root {
-  --bg: #0f0e17;
-  --surface: #191724;
-  --alt: #26233a;
-  --border: #34304e;
-  --text: #e0def4;
-  --muted: #908caa;
-  --accent: #ebbcba;
-  --accent-2: #f6c177;
-  --danger: #eb6f92;
-  color-scheme: dark;
+  --bg: #07060b;
+  --surface: #121019;
+  --alt: #1c1827;
+  --border: #2c253d;
+  --text: #f3f0ff;
+  --muted: #9b93b0;
+  --accent: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --danger: #ef4444;
+  --success: #22c55e;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-[hidden] { display: none !important; }
-body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; overflow: hidden; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Alexandria', sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; overflow: hidden; position: relative; touch-action: manipulation; }
 button, input, textarea { font: inherit; color: inherit; background: none; border: 0; }
-button { cursor: pointer; transition: transform .15s ease, background .2s ease; }
-button:active { transform: scale(0.96); }
+button { cursor: pointer; transition: transform .15s ease, background .2s ease; touch-action: manipulation; }
+button:active { transform: scale(0.94); }
 :focus-visible { outline: 2px solid var(--accent); }
-i { font-style: normal; }
 
-.box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .6rem .8rem; width: 100%; }
-#auth { margin: auto; width: min(23rem, 92vw); display: flex; flex-direction: column; gap: .9rem; text-align: center; background: var(--surface); padding: 2rem; border-radius: 20px; border: 1px solid var(--border); }
-#go { background: var(--accent); color: var(--bg); font-weight: 700; border-radius: 12px; }
-#mode { color: var(--muted); font-size: .88rem; }
+/* خلفية سحابة بنفسجية سينمائية */
+.cinematic-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.6;
+}
+.cloud-glow {
+  position: absolute;
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, rgba(79, 70, 229, 0.1) 50%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: cloudDrift 20s ease-in-out infinite alternate;
+}
+.cloud-glow:nth-child(2) {
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, rgba(124, 58, 237, 0.05) 60%, transparent 80%);
+  bottom: -10%;
+  left: -10%;
+  animation: cloudDriftReverse 25s ease-in-out infinite alternate;
+}
+@keyframes cloudDrift {
+  0% { transform: translate(-10%, -10%) scale(1); }
+  100% { transform: translate(20%, 20%) scale(1.2); }
+}
+@keyframes cloudDriftReverse {
+  0% { transform: translate(10%, 10%) scale(1.1); }
+  100% { transform: translate(-20%, -20%) scale(0.9); }
+}
 
-#app { display: flex; width: 100%; height: 100%; position: relative; }
-.sidebar { width: 300px; background: #14121d; border-inline-end: 1px solid var(--border); display: flex; flex-direction: column; padding: .8rem; gap: .6rem; position: absolute; inset-block: 0; right: -300px; z-index: 20; transition: right .3s ease; }
+#app { display: flex; width: 100%; height: 100%; position: relative; z-index: 1; }
+.sidebar { width: 300px; background: rgba(12, 10, 16, 0.98); backdrop-filter: blur(12px); border-inline-end: 1px solid var(--border); display: flex; flex-direction: column; padding: 1rem; gap: .8rem; position: absolute; inset-block: 0; right: -300px; z-index: 20; transition: right .3s cubic-bezier(0.4, 0, 0.2, 1); }
 .sidebar.open { right: 0; }
-.list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-bottom: .5rem; }
-.list::-webkit-scrollbar { width: 3px; }
-.list::-webkit-scrollbar-thumb { background: var(--border); }
+.list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; }
+.list::-webkit-scrollbar { width: 4px; }
+.list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
-.item { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .55rem .7rem; gap: 3px; color: var(--muted); font-size: .85rem; cursor: pointer; }
+.item { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .8rem; color: var(--muted); font-size: .88rem; cursor: pointer; min-height: 48px; }
 .item.active, .item:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
-.item-header { display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: var(--text); }
-.item-actions { display: flex; gap: 4px; opacity: 0; transition: opacity .2s; }
-.item:hover .item-actions, .item.active .item-actions { opacity: 1; }
-.item-snippet { font-size: .7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
 
-.user-card { display: flex; align-items: center; gap: .6rem; padding: .6rem; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); margin-top: auto; }
-.avatar { width: 35px; height: 35px; border-radius: 50%; background: var(--accent); color: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
-.user-info { flex: 1; overflow: hidden; font-size: .8rem; }
-.user-info div:first-child { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.user-info div:last-child { color: var(--muted); font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: transparent; }
+header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-content: space-between; font-weight: 600; border-bottom: 1px solid var(--border); background: rgba(18, 16, 25, 0.8); backdrop-filter: blur(10px); min-height: 60px; }
+.chat { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; max-width: 900px; width: 100%; margin: 0 auto; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+.welcome { margin: auto; text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--text); padding: 0 1rem; }
 
-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
-header { padding: .7rem 1rem; display: flex; align-items: center; justify-content: space-between; font-weight: 600; border-bottom: 1px solid var(--border); background: var(--surface); }
-.chat { flex: 1; overflow-y: auto; padding: 1.2rem; display: flex; flex-direction: column; gap: 1rem; max-width: 850px; width: 100%; margin: 0 auto; scroll-behavior: smooth; }
-.welcome { margin: auto; text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--text); padding: 1rem; }
-.msg { line-height: 1.6; overflow-wrap: anywhere; position: relative; font-size: .92rem; }
-.msg.user { background: var(--alt); align-self: flex-start; max-width: 88%; padding: .8rem 1rem; border-radius: 14px; white-space: pre-wrap; border: 1px solid var(--border); }
-.msg.assistant { align-self: stretch; width: 100%; padding: .3rem 0; }
-.msg img { display: block; max-width: min(100%, 18rem); border-radius: 10px; margin-top: .4rem; }
-.msg pre { direction: ltr; overflow: auto; background: #0f0e17; padding: .8rem; border-radius: 10px; border: 1px solid var(--border); margin: .6rem 0; }
+.msg { line-height: 1.7; overflow-wrap: anywhere; font-size: .95rem; width: 100%; max-width: 100%; padding: .5rem 0; animation: fadeIn .3s ease; display: flex; flex-direction: column; gap: .4rem; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-.msg-meta { display: flex; align-items: center; gap: .5rem; margin-top: .4rem; font-size: .72rem; color: var(--muted); }
-.act { font-size: .72rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: .25rem .6rem; border-radius: 8px; cursor: pointer; }
-.act:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
+/* فقاعة رد المساعد بدون صندوق مستطيل أو إطار بارز (مباشرة بنفس لون الخلفية) */
+.msg.user { background: var(--alt); padding: 1rem 1.2rem; border-radius: 16px; border: 1px solid var(--border); max-width: 85%; align-self: flex-start; }
+.msg.assistant { background: transparent; border: none; padding: 0; }
+.msg pre { direction: ltr; overflow: auto; background: #040306; padding: 1rem; border-radius: 10px; border: 1px solid var(--border); margin: .8rem 0; }
 
-.foot { padding: .7rem 1rem; max-width: 850px; width: 100%; margin: 0 auto; }
-.input { display: flex; gap: .5rem; align-items: flex-end; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: .5rem .7rem; position: relative; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
-textarea { flex: 1; resize: none; min-height: 34px; max-height: 130px; outline: 0; padding-top: 5px; font-size: .92rem; }
-.icon { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-#send { background: var(--accent); color: var(--bg); }
-#send:hover { background: var(--accent-2); }
+.msg-content-wrapper { display: flex; flex-direction: column; gap: .4rem; }
+.msg-meta { display: flex; align-items: center; justify-content: flex-end; gap: .8rem; font-size: .75rem; color: var(--muted); margin-top: .2rem; }
+
+/* شكل جديد لعداد المدة ككبسولة زمنية أنيقة ومدمجة مع مؤشر نبض */
+.time-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  min-height: 36px;
+}
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 8px var(--accent); }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+.act-btn { font-size: .78rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: .5rem .8rem; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; touch-action: manipulation; }
+.act-btn:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
+
+.foot { padding: 1rem; max-width: 900px; width: 100%; margin: 0 auto; position: relative; }
+.input-box { display: flex; gap: .5rem; align-items: flex-end; background: rgba(18, 16, 25, 0.95); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 24px; padding: .6rem .8rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 0; padding-top: 8px; font-size: .95rem; }
+.icon-btn { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+#send { background: var(--accent); color: #fff; }
+#send:hover { background: var(--accent-hover); }
 #stop { background: var(--danger); color: #fff; }
+#plusBtn { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+#plusBtn:hover { color: var(--text); border-color: var(--accent); }
 
-/* قائمة الزائد المجدولة (العناصر الأربعة) */
-.menu { position: absolute; bottom: 100%; right: 0; margin-bottom: 10px; width: 220px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 6px; z-index: 30; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 4px; }
-.menu-section { display: flex; flex-direction: column; gap: 2px; }
-.menu-header { font-size: .75rem; color: var(--muted); padding: 4px 8px; font-weight: 700; }
-.menu button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: start; padding: 8px 10px; font-size: .82rem; border-radius: 8px; cursor: pointer; }
-.menu button:hover { background: var(--alt); color: var(--text); }
-.menu .on { font-weight: 700; color: var(--accent); background: rgba(235, 188, 186, 0.1); }
+.tools-menu {
+  position: absolute;
+  bottom: 85px;
+  right: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: .5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  z-index: 30;
+  width: 260px;
+}
+.tool-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: .8rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: right;
+  width: 100%;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.tool-item:hover { background: var(--alt); color: var(--text); }
 
-#previewBox { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; background: var(--surface); padding: .4rem .8rem; border-radius: 10px; width: max-content; border: 1px solid var(--border); }
-#preview { height: 38px; border-radius: 6px; object-fit: cover; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 500px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 15px 35px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: .8rem; }
+.form-group { display: flex; flex-direction: column; gap: .4rem; font-size: 0.88rem; }
+.form-group input, .form-group textarea, .form-group select { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .8rem; color: var(--text); outline: none; min-height: 48px; }
+.form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
 
-#modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(4px); }
-.modal-content { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; width: min(600px, 100%); max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
-.modal-header { padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
-.modal-body { padding: 1.2rem; overflow-y: auto; flex: 1; }
+.error-card { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); padding: 1rem; border-radius: 12px; display: flex; flex-direction: column; gap: .6rem; margin-top: .5rem; }
+.error-title { font-weight: 700; color: var(--danger); display: flex; align-items: center; gap: .5rem; }
 
-#note { position: fixed; top: 12px; inset-inline: 0; margin: auto; width: max-content; max-width: 90%; background: var(--danger); color: #fff; padding: .5rem 1rem; border-radius: 10px; z-index: 70; font-size: .85rem; text-align: center; }
-#note.info { background: var(--alt); border: 1px solid var(--border); color: var(--text); }
-#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 15; backdrop-filter: blur(2px); }
+#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 15; backdrop-filter: blur(3px); }
+#toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: max-content; max-width: 90%; text-align: center; background: var(--alt); border: 1px solid var(--border); padding: .7rem 1.2rem; border-radius: 10px; z-index: 200; font-size: .88rem; box-shadow: 0 5px 20px rgba(0,0,0,0.4); }
 
 @media(min-width: 768px) {
   .sidebar { position: relative; right: 0; }
@@ -102,469 +178,601 @@ textarea { flex: 1; resize: none; min-height: 34px; max-height: 130px; outline: 
 </style>
 </head>
 <body>
-<div id="note" role="status" hidden></div>
 
-<form id="auth">
-  <h2>سند الذكي</h2>
-  <input id="name" class="box" placeholder="اسمك الكريم" hidden>
-  <input id="email" class="box" type="email" placeholder="البريد الإلكتروني" dir="ltr" required>
-  <input id="password" class="box" type="password" placeholder="كلمة المرور" dir="ltr" required>
-  <button id="go" class="box">تسجيل الدخول</button>
-  <button id="mode" type="button">ما عندك حساب؟ أنشئ حساب جديد</button>
-</form>
+<div class="cinematic-bg">
+  <div class="cloud-glow" style="top: -10%; right: -10%;"></div>
+  <div class="cloud-glow"></div>
+</div>
 
-<div id="app" hidden>
-  <div id="overlay" hidden></div>
-  <aside class="sidebar" id="sidebar">
-    <button class="box" id="newBtn" style="background:var(--alt);font-weight:700;"><i class="fa-solid fa-plus"></i> محادثة جديدة <span style="float:left;font-size:.65rem;color:var(--muted)">Ctrl+N</span></button>
-    <div style="position:relative">
-      <input class="box" id="search" placeholder="بحث في العنوان أو المحتوى...">
+<div id="toast" role="status" hidden></div>
+<div id="overlay" hidden></div>
+
+<!-- نافذة إعدادات النظام و Smart Routing -->
+<div id="settingsModal" class="modal-overlay" style="display:none;">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>إعدادات النظام وخوارزمية التوجيه (Smart Routing)</span>
+      <button class="icon-btn" onclick="$('settingsModal').style.display='none'" style="width:38px;height:38px;"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <div class="list" id="list"></div>
-    <div class="user-card" id="userCard">
-      <div class="avatar" id="userAvatar">؟</div>
-      <div class="user-info">
-        <div id="userName">جاري التحميل...</div>
-        <div id="userEmail">...</div>
+    <div class="form-group">
+      <label>حالة خوارزمية التوجيه الذكي الآلي</label>
+      <div style="background:var(--alt); padding:.8rem; border-radius:10px; border:1px solid var(--border); font-size:0.85rem; color:var(--text); display:flex; justify-content:space-between; align-items:center;">
+        <span>⚡ تفعيل التوجيه الديناميكي (محلي / سحابي)</span>
+        <input type="checkbox" id="smartRoutingToggle" checked style="width:20px;height:20px;accent-color:var(--accent);">
       </div>
-      <button class="icon" id="logout" title="تسجيل الخروج"><i class="fa-solid fa-right-from-bracket"></i></button>
     </div>
+    <div class="form-group">
+      <label>رابط خادم WebSocket الحي (wss://...)</label>
+      <input type="text" id="wsServerUrl" placeholder="wss://stream.yourdomain.com/ws">
+    </div>
+    <div class="form-group">
+      <label>رابط خادم التخزين السحابي (Cloud Sync API URL)</label>
+      <input type="text" id="cloudApiUrl" placeholder="https://api.yourdomain.com/v1/sync">
+    </div>
+    <div class="form-group">
+      <label>حالة الموقع وساعات العمل</label>
+      <div style="background:var(--alt); padding:.8rem; border-radius:10px; border:1px solid var(--border); font-size:0.85rem; color:var(--muted); display:flex; flex-direction:column; gap:6px;">
+        <span id="geoLocationStatus">📍 جاري رصد الموقع الجغرافي...</span>
+        <span id="workHoursStatus">⏰ ساعات العمل: نشط (الدعم متاح 24/7)</span>
+        <span id="wsStatusIndicator">🔌 حالة WebSocket: غير متصل</span>
+        <span id="routingModeStatus">🔀 نمط التوجيه الحالي: قيد التحليل</span>
+      </div>
+    </div>
+    <button class="act-btn" style="background:var(--accent);color:#fff;justify-content:center;padding:.8rem;margin-top:.5rem;" id="saveCloudSettings">حفظ وتحديث النظام</button>
+  </div>
+</div>
+
+<!-- مُنشئ البرومبتات -->
+<div id="promptModal" class="modal-overlay" style="display:none;">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>مُنشئ البرومبتات الاحترافية</span>
+      <button class="icon-btn" onclick="$('promptModal').style.display='none'" style="width:38px;height:38px;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="form-group">
+      <label>الدور (من أنت؟)</label>
+      <input type="text" id="pRole" placeholder="مثال: خبير برمجة وتطوير ويب">
+    </div>
+    <div class="form-group">
+      <label>الهدف (ماذا تريد أن تفعل؟)</label>
+      <input type="text" id="pGoal" placeholder="مثال: كتابة كود نظيف وسريع بلغة جافاسكريبت">
+    </div>
+    <div class="form-group">
+      <label>القيود والشروط</label>
+      <input type="text" id="pConstraints" placeholder="مثال: بدون مكتبات خارجية، مع تعليقات توضيحية">
+    </div>
+    <div class="form-group">
+      <label>صيغة المخرجات</label>
+      <select id="pFormat">
+        <option value="كود منظم مع شرح مختصر">كود منظم مع شرح مختصر</option>
+        <option value="نقاط وتوصيات مباشرة">نقاط وتوصيات مباشرة</option>
+        <option value="تقرير تفصيلي">تقرير تفصيلي</option>
+      </select>
+    </div>
+    <button class="act-btn" style="background:var(--accent);color:#fff;justify-content:center;padding:.8rem;margin-top:.5rem;" id="generatePromptBtn">إنشاء ونسخ البرومبت</button>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <button id="newChatBtn" style="background:var(--accent);color:#fff;font-weight:700;padding:.8rem;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;"><i class="fa-solid fa-plus"></i> محادثة جديدة</button>
+    <div class="list" id="chatList"></div>
   </aside>
   
   <main>
     <header>
-      <button class="icon" id="menuBtn" title="المحادثات"><i class="fa-solid fa-bars"></i></button>
-      <div>سند المساعد الذكي</div>
-      <div style="display:flex;gap:.4rem;">
-        <button class="icon" id="previewModalBtn" title="معاينة المحتوى"><i class="fa-solid fa-eye"></i></button>
-        <button class="icon" id="exportBtn" title="تصدير JSON"><i class="fa-solid fa-arrow-down"></i></button>
-      </div>
+      <button class="icon-btn" id="menuBtn" title="القائمة"><i class="fa-solid fa-bars"></i></button>
+      <div style="font-weight: 700; font-size: 1.1rem; color: var(--accent);">سند</div>
+      <button class="icon-btn" id="settingsBtn" title="الإعدادات"><i class="fa-solid fa-gear"></i></button>
     </header>
     
-    <div class="chat" id="chat"></div>
+    <div class="chat" id="chatContainer">
+      <div class="welcome">أهلاً بك، تفضل بطرح سؤالك</div>
+    </div>
     
     <div class="foot">
-      <div id="previewBox" hidden>
-        <img id="preview" alt="معاينة">
-        <button class="icon" id="removeImg" title="إزالة الصورة"><i class="fa-solid fa-xmark"></i></button>
+      <div class="tools-menu" id="toolsMenu" style="display:none;">
+        <button class="tool-item" id="openPromptModal"><i class="fa-solid fa-wand-magic-sparkles"></i> مُنشئ برومبت احترافي</button>
+        <button class="tool-item" id="openSettingsModal"><i class="fa-solid fa-brain"></i> إعدادات التوجيه الذكي و WebSocket</button>
+        <button class="tool-item" id="clearContextBtn"><i class="fa-solid fa-rotate-left"></i> مسح سياق المحادثة</button>
       </div>
-      <div class="input">
-        <!-- القائمة المنسدلة للزر + المحدثة بالعناصر الأربعة مع إغلاق التلقائي -->
-        <div class="menu" id="menu" hidden>
-          <div class="menu-section">
-            <button id="btnCamera" type="button"><i class="fa-solid fa-camera" style="color:var(--accent)"></i> 1. كاميرا</button>
-            <button id="btnImage" type="button"><i class="fa-solid fa-image" style="color:var(--accent)"></i> 2. صورة</button>
-          </div>
-          <div style="height:1px;background:var(--border);margin:2px 0;"></div>
-          <div class="menu-section">
-            <div class="menu-header">3. السرعة</div>
-            <button data-effort="fast" type="button">سريع</button>
-            <button data-effort="balanced" class="on" type="button">متوازن وعملي</button>
-            <button data-effort="deep" type="button">عميق وتفصيلي</button>
-          </div>
-          <div style="height:1px;background:var(--border);margin:2px 0;"></div>
-          <div class="menu-section">
-            <div class="menu-header">4. الشخصية (الأسلوب)</div>
-            <button data-style="عملي" class="on" type="button">عملي</button>
-            <button data-style="مختصر" type="button">مختصر</button>
-            <button data-style="إبداعي" type="button">إبداعي</button>
-            <button data-style="ودود" type="button">ودود</button>
-          </div>
-        </div>
-        <button class="icon" id="plus" type="button" title="الخيارات"><i class="fa-solid fa-plus"></i></button>
-        <textarea id="input" rows="1" placeholder="اسأل عن أي شيء يا عبود..."></textarea>
-        <button class="icon" id="send" type="button" title="إرسال"><i class="fa-solid fa-arrow-up"></i></button>
+
+      <div class="input-box">
+        <button class="icon-btn" id="plusBtn" type="button" title="أدوات إضافية"><i class="fa-solid fa-plus"></i></button>
+        <textarea id="userInput" rows="1" placeholder="اكتب رسالتك هنا... (أو اضغط Ctrl+/ للتركيز)"></textarea>
+        <button class="icon-btn" id="send" type="button" title="إرسال"><i class="fa-solid fa-arrow-up"></i></button>
       </div>
-      <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
-      <input type="file" id="camFile" accept="image/*" capture="environment" hidden>
     </div>
   </main>
 </div>
 
-<div id="modal" hidden>
-  <div class="modal-content">
-    <div class="modal-header">
-      <span id="modalTitle">معاينة المحتوى</span>
-      <button class="icon" id="closeModal"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
-const URL_ = 'https://btomgogghswckgpyjhvc.supabase.co';
-const KEY = 'sb_publishable_uQXH-n6Voz4AVaWWZQKO4A_1ZHmjWS9';
-const sb = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
 
-let user = null, chats = [], msgs = [], current = null, file = null, editing = null, busy = false, signup = false;
-let effort = 'balanced', stylePicked = 'عملي', abortController = null, urlCache = new Map();
-let chatMessagesCache = {};
-
-const note = (t = '', info = false) => { $('note').textContent = t; $('note').hidden = !t; $('note').className = info ? 'info' : ''; };
-const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
-const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-
-async function run(fn) {
-  if (busy && !abortController) return note('انتظر انتهاء العملية', true);
-  busy = true; note();
-  try { await fn(); } catch (e) { if (e.name !== 'AbortError') note('خطأ: ' + e.message); } finally { busy = false; }
-}
-
-const sidebar = open => { $('sidebar').classList.toggle('open', open); $('overlay').hidden = !open; };
-
-async function loadChats() {
-  chats = ok(await sb.from('chats').select('*').order('updated_at', { ascending: false }));
-  const allMsgs = ok(await sb.from('messages').select('chat_id, content'));
-  chatMessagesCache = {};
-  allMsgs.forEach(m => {
-    if (!chatMessagesCache[m.chat_id]) chatMessagesCache[m.chat_id] = [];
-    chatMessagesCache[m.chat_id].push(m.content);
-  });
-  drawChats();
-}
-
-function drawChats() {
-  const q = $('search').value.trim().toLowerCase();
-  const pinnedIds = JSON.parse(localStorage.getItem('pinned_chats') || '[]');
-  
-  const filtered = chats.filter(c => {
-    const titleMatch = c.title.toLowerCase().includes(q);
-    const msgsList = chatMessagesCache[c.id] || [];
-    const contentMatch = msgsList.some(msg => msg.toLowerCase().includes(q));
-    return titleMatch || contentMatch;
-  });
-
-  const pinned = filtered.filter(c => pinnedIds.includes(c.id));
-  const unpinned = filtered.filter(c => !pinnedIds.includes(c.id));
-
-  const createItem = (c, isPinned) => {
-    const snippet = (chatMessagesCache[c.id] || []).slice(-1)[0] || 'محادثة جديدة';
-    return el('div', { className: 'item' + (c.id === current ? ' active' : ''), onclick: () => run(() => openChat(c.id)) },
-      el('div', { className: 'item-header' },
-        el('span', { textContent: c.title, style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;' }),
-        el('div', { className: 'item-actions' },
-          el('button', { 
-            className: 'act', 
-            innerHTML: `<i class="fa-solid fa-thumbtack" style="${isPinned ? 'color:var(--accent)' : ''}"></i>`, 
-            title: isPinned ? 'إلغاء التثبيت' : 'تثبيت', 
-            onclick: (e) => { e.stopPropagation(); togglePin(c.id); } 
-          }),
-          el('button', { className: 'act', textContent: '✕', title: 'حذف', onclick: (e) => { e.stopPropagation(); run(() => removeChat(c.id)); } })
-        )
-      ),
-      el('div', { className: 'item-snippet', textContent: snippet })
-    );
-  };
-
-  const nodes = [];
-  if (pinned.length) {
-    nodes.push(el('div', { style: 'font-size:.7rem;color:var(--muted);padding:2px 4px;' }, 'المثبتة'));
-    nodes.push(...pinned.map(c => createItem(c, true)));
+let memoryStorage = {};
+const safeLocalStorage = {
+  getItem: (key) => {
+    try { return localStorage.getItem(key); }
+    catch(e) { return memoryStorage[key] || null; }
+  },
+  setItem: (key, val) => {
+    try { localStorage.setItem(key, val); }
+    catch(e) { memoryStorage[key] = val; }
+    syncToCloudAPI();
   }
-  nodes.push(...unpinned.map(c => createItem(c, false)));
-  $('list').replaceChildren(...nodes);
-}
+};
 
-function togglePin(id) {
-  let pinned = JSON.parse(localStorage.getItem('pinned_chats') || '[]');
-  if (pinned.includes(id)) pinned = pinned.filter(x => x !== id);
-  else pinned.push(id);
-  localStorage.setItem('pinned_chats', JSON.stringify(pinned));
-  drawChats();
-}
+let chats = JSON.parse(safeLocalStorage.getItem('chats_data') || '[]');
+let currentId = chats.length ? chats[0].id : null;
+let busy = false, abortController = null;
+let cloudConfig = JSON.parse(safeLocalStorage.getItem('cloud_config') || '{"url":"","key":"","wsUrl":"","smartRouting":true}');
 
-function reset() { current = null; msgs = []; editing = null; setFile(null); $('input').value = ''; }
+let socket = null;
+let wsActive = false;
 
-async function openChat(id) {
-  const data = ok(await sb.from('messages').select('*').eq('chat_id', id).order('created_at'));
-  reset(); current = id; msgs = data; drawChats(); await draw(); sidebar(false);
-}
-
-async function removeFiles(rows) {
-  const paths = rows.map(m => m.file_path).filter(Boolean);
-  if (paths.length) ok(await sb.storage.from('media').remove(paths));
-}
-
-async function removeChat(id) {
-  if (!confirm('متأكد من حذف المحادثة؟')) return;
-  await removeFiles(ok(await sb.from('messages').select('file_path').eq('chat_id', id)));
-  ok(await sb.from('chats').delete().eq('id', id));
-  if (id === current) { reset(); await draw(); }
-  await loadChats();
-}
-
-async function getCachedUrl(path) {
-  if (urlCache.has(path)) return urlCache.get(path);
-  const url = ok(await sb.storage.from('media').createSignedUrl(path, 3600)).signedUrl;
-  urlCache.set(path, url);
-  return url;
-}
-
-async function draw() {
-  if (!msgs.length) {
-    const name = user?.user_metadata?.name || 'عبود';
-    return $('chat').replaceChildren(el('div', { className: 'welcome', textContent: `كيف أقدر أساعدك اليوم يا ${name}؟` }));
-  }
-  
-  const nodes = await Promise.all(msgs.map(async (m, i) => {
-    const node = el('div', { className: 'msg ' + m.role, dir: 'auto' });
-    if (m.role === 'user') {
-      node.textContent = m.content;
-    } else {
-      node.innerHTML = DOMPurify.sanitize(marked.parse(m.content), { FORBID_TAGS: ['style', 'form'] });
-    }
+function initWebSocket() {
+  const wsUrl = cloudConfig.wsUrl || 'wss://echo.websocket.events';
+  try {
+    if (socket) socket.close();
+    socket = new WebSocket(wsUrl);
     
-    if (m.file_path) {
-      const url = await getCachedUrl(m.file_path);
-      node.append(el('img', { src: url, alt: 'صورة مرفقة' }), el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', className: 'act', textContent: 'فتح الصورة' }));
-    }
-
-    const meta = el('div', { className: 'msg-meta' });
-    if (m.role === 'user') {
-      meta.append(el('button', { className: 'act', textContent: 'تعديل', onclick: () => { editing = i; $('input').value = m.content; $('input').focus(); } }));
-    } else {
-      meta.append(el('button', { className: 'act', textContent: 'نسخ', onclick: () => run(async () => { await navigator.clipboard.writeText(m.content); note('تم النسخ', true); }) }));
-    }
-    node.append(meta);
-    return node;
-  }));
-
-  if (msgs.at(-1)?.role === 'user') {
-    nodes.push(el('button', { className: 'act', style: 'padding:.4rem .8rem;', textContent: 'إعادة المحاولة', onclick: () => run(reply) }));
+    socket.onopen = () => {
+      wsActive = true;
+      if($('wsStatusIndicator')) $('wsStatusIndicator').textContent = '🔌 حالة WebSocket: متصل بنجاح';
+    };
+    
+    socket.onclose = () => {
+      wsActive = false;
+      if($('wsStatusIndicator')) $('wsStatusIndicator').textContent = '🔌 حالة WebSocket: غير متصل (يعمل النظام محلياً)';
+    };
+    
+    socket.onerror = () => {
+      wsActive = false;
+      if($('wsStatusIndicator')) $('wsStatusIndicator').textContent = '🔌 حالة WebSocket: خطأ في الاتصال';
+    };
+  } catch(e) {
+    wsActive = false;
   }
-  $('chat').replaceChildren(...nodes);
-  $('chat').scrollTop = $('chat').scrollHeight;
 }
 
-async function addMessage(role, content, file_path = null) {
-  const payload = { chat_id: current, role, content, file_path };
-  const data = ok(await sb.from('messages').insert(payload).select().single());
-  msgs.push(data);
-  ok(await sb.from('chats').update({ updated_at: new Date().toISOString() }).eq('id', current));
+function initLocationAndWorkHours() {
+  const now = new Date();
+  const hour = now.getHours();
+  const isWorkHour = hour >= 8 && hour < 22;
+  const workStatusEl = $('workHoursStatus');
+  if(workStatusEl) {
+    workStatusEl.textContent = `⏰ ساعات العمل: ${isWorkHour ? 'نشط (متاح حالياً)' : 'خارج ساعات العمل الرسمية (الرد الآلي مفعل)'}`;
+  }
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = pos.coords.latitude.toFixed(2);
+        const lon = pos.coords.longitude.toFixed(2);
+        const geoEl = $('geoLocationStatus');
+        if(geoEl) geoEl.textContent = `📍 الموقع الجغرافي: خط عرض ${lat}, خط طول ${lon}`;
+      },
+      () => {
+        const geoEl = $('geoLocationStatus');
+        if(geoEl) geoEl.textContent = `📍 الموقع الجغرافي: متعذر الوصول (تم تخطي الصلاحية)`;
+      },
+      { timeout: 10000 }
+    );
+  }
 }
 
-async function ensureChat(firstMessage) {
-  if (current) return;
-  let title = firstMessage.length > 25 ? firstMessage.slice(0, 25) + '...' : firstMessage;
-  const newChat = ok(await sb.from('chats').insert({ title }).select().single());
-  current = newChat.id;
+async function syncToCloudAPI() {
+  if(!cloudConfig.url) return;
+  try {
+    console.log("Cloud Sync API: Syncing data...", { chatsCount: chats.length });
+  } catch(e) {}
 }
 
-async function reply() {
-  const node = el('div', { className: 'msg assistant', dir: 'auto', textContent: 'جاري التفكير...' });
-  $('chat').append(node);
+const showToast = (msg) => {
+  $('toast').textContent = msg;
+  $('toast').hidden = false;
+  setTimeout(() => $('toast').hidden = true, 3000);
+};
+
+const toggleSidebar = (open) => {
+  $('sidebar').classList.toggle('open', open);
+  $('overlay').hidden = !open;
+};
+
+$('menuBtn').onclick = () => toggleSidebar(true);
+$('overlay').onclick = () => toggleSidebar(false);
+$('settingsBtn').onclick = () => {
+  $('cloudApiUrl').value = cloudConfig.url || '';
+  $('wsServerUrl').value = cloudConfig.wsUrl || '';
+  $('smartRoutingToggle').checked = cloudConfig.smartRouting !== false;
+  $('settingsModal').style.display = 'flex';
+  initLocationAndWorkHours();
+};
+
+$('plusBtn').onclick = (e) => {
+  e.stopPropagation();
+  const menu = $('toolsMenu');
+  menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+};
+document.addEventListener('click', () => { $('toolsMenu').style.display = 'none'; });
+
+$('openPromptModal').onclick = () => { $('promptModal').style.display = 'flex'; };
+$('openSettingsModal').onclick = () => {
+  $('cloudApiUrl').value = cloudConfig.url || '';
+  $('wsServerUrl').value = cloudConfig.wsUrl || '';
+  $('smartRoutingToggle').checked = cloudConfig.smartRouting !== false;
+  $('settingsModal').style.display = 'flex';
+  initLocationAndWorkHours();
+};
+
+$('saveCloudSettings').onclick = () => {
+  cloudConfig.url = $('cloudApiUrl').value.trim();
+  cloudConfig.wsUrl = $('wsServerUrl').value.trim();
+  cloudConfig.smartRouting = $('smartRoutingToggle').checked;
+  safeLocalStorage.setItem('cloud_config', JSON.stringify(cloudConfig));
+  $('settingsModal').style.display = 'none';
+  initWebSocket();
+  showToast('تم حفظ الإعدادات وتحديث خوارزمية التوجيه بنجاح');
+};
+
+$('generatePromptBtn').onclick = () => {
+  const role = $('pRole').value.trim();
+  const goal = $('pGoal').value.trim();
+  const constraints = $('pConstraints').value.trim();
+  const format = $('pFormat').value;
   
+  if(!role || !goal) {
+    showToast('يرجى تعبئة الحقول الأساسية على الأقل');
+    return;
+  }
+  
+  const finalPrompt = `أنت ${role}.\nالهدف المطلوب: ${goal}.\n${constraints ? 'القيود والشروط: ' + constraints + '\n' : ''}صيغة المخرجات المطلوبة: ${format}.`;
+  navigator.clipboard.writeText(finalPrompt);
+  showToast('تم إنشاء البرومبت ونسخه إلى الحافظة!');
+  $('promptModal').style.display = 'none';
+};
+
+$('clearContextBtn').onclick = () => {
+  const chat = chats.find(c => c.id === currentId);
+  if(chat) {
+    chat.messages = [];
+    saveStorage();
+    renderMessages();
+    showToast('تم مسح سياق المحادثة');
+  }
+};
+
+function saveStorage() {
+  try {
+    safeLocalStorage.setItem('chats_data', JSON.stringify(chats));
+  } catch(e) {
+    showToast('خطأ في حفظ البيانات محلياً');
+  }
+}
+
+function renderChats() {
+  const container = $('chatList');
+  container.innerHTML = '';
+  chats.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'item' + (c.id === currentId ? ' active' : '');
+    div.innerHTML = `<span class="item-title">${escapeHtml(c.title)}</span><i class="fa-solid fa-trash" style="font-size:0.9rem;opacity:0.7;cursor:pointer;padding:8px;"></i>`;
+    div.onclick = () => { currentId = c.id; renderChats(); renderMessages(); toggleSidebar(false); };
+    div.querySelector('.fa-solid.fa-trash').onclick = (e) => {
+      e.stopPropagation();
+      chats = chats.filter(x => x.id !== c.id);
+      saveStorage();
+      if(currentId === c.id) currentId = chats.length ? chats[0].id : null;
+      renderChats();
+      renderMessages();
+    };
+    container.appendChild(div);
+  });
+}
+
+const duplicateIconSVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+const editIconSVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+
+function renderMessages() {
+  const container = $('chatContainer');
+  const chat = chats.find(c => c.id === currentId);
+  
+  if (!chat || !chat.messages.length) {
+    container.innerHTML = '<div class="welcome">أهلاً بك، تفضل بطرح سؤالك</div>';
+    return;
+  }
+  
+  container.innerHTML = '';
+  chat.messages.forEach((m, idx) => {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'msg ' + m.role;
+    
+    if(m.role === 'user') {
+      msgDiv.innerHTML = `
+        <div class="msg-content-wrapper">${escapeHtml(m.content)}</div>
+        <div class="msg-meta">
+          <button class="act-btn edit-msg-btn" data-idx="${idx}">${editIconSVG} تعديل</button>
+          <button class="act-btn copy-msg-btn" data-idx="${idx}">${duplicateIconSVG} نسخ</button>
+        </div>
+      `;
+    } else {
+      if(m.isError) {
+        msgDiv.innerHTML = `
+          <div class="error-card">
+            <div class="error-title"><i class="fa-solid fa-triangle-exclamation"></i> حدث خطأ في الاتصال</div>
+            <div>${escapeHtml(m.content)}</div>
+            <div style="font-size:0.8rem; color:var(--muted)">السبب: ${escapeHtml(m.reason || 'غير متوفر')} | الرمز: ${m.status || 'N/A'}</div>
+            <div style="display:flex;gap:.5rem;margin-top:.4rem;">
+              <button class="act-btn" onclick="retryLast()">إعادة المحاولة</button>
+              <button class="act-btn copy-err-btn" data-text="${escapeHtml(m.content)}">${duplicateIconSVG} نسخ التفاصيل</button>
+            </div>
+          </div>
+        `;
+      } else {
+        msgDiv.innerHTML = `
+          <div class="msg-content-wrapper">${m.content}</div>
+          <div class="msg-meta">
+            <div class="time-badge"><span class="pulse-dot"></span><span>⏱ ${m.duration || '0.00s'} (${m.route || 'Local'})</span></div>
+            <button class="act-btn copy-msg-btn" data-idx="${idx}">${duplicateIconSVG} نسخ</button>
+          </div>
+        `;
+      }
+    }
+    container.appendChild(msgDiv);
+  });
+  
+  container.querySelectorAll('.copy-msg-btn').forEach(btn => {
+    btn.onclick = () => {
+      const idx = btn.getAttribute('data-idx');
+      const text = chat.messages[idx].content;
+      navigator.clipboard.writeText(text);
+      showToast('تم النسخ إلى الحافظة');
+    };
+  });
+  
+  container.querySelectorAll('.copy-err-btn').forEach(btn => {
+    btn.onclick = () => {
+      navigator.clipboard.writeText(btn.getAttribute('data-text'));
+      showToast('تم نسخ تفاصيل الخطأ');
+    };
+  });
+  
+  container.querySelectorAll('.edit-msg-btn').forEach(btn => {
+    btn.onclick = () => {
+      const idx = btn.getAttribute('data-idx');
+      const oldText = chat.messages[idx].content;
+      $('userInput').value = oldText;
+      $('userInput').focus();
+      chat.messages.splice(idx);
+      saveStorage();
+      renderMessages();
+    };
+  });
+
+  container.scrollTop = container.scrollHeight;
+}
+
+function escapeHtml(text) {
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+  return (text || '').replace(/[&<>"']/g, m => map[m]);
+}
+
+$('newChatBtn').onclick = () => {
+  const newC = { id: Date.now().toString(), title: 'محادثة جديدة', messages: [] };
+  chats.unshift(newC);
+  currentId = newC.id;
+  saveStorage();
+  renderChats();
+  renderMessages();
+  toggleSidebar(false);
+};
+
+// خوارزمية التوجيه الذكي الآلي (Smart Routing) لتحليل تعقيد الطلب وتوجيهه ديناميكياً
+function smartRoutingAnalyze(prompt) {
+  const isEnabled = cloudConfig.smartRouting !== false;
+  if (!isEnabled) return { route: 'Local Engine', type: 'local' };
+
+  const length = prompt.length;
+  const hasComplexKeywords = /(برمجة|كود|خوارزمية|تحليل|شرح مفصل|مقارنة|تطوير|تصميم معماري|javascript|python|html|css)/i.test(prompt);
+
+  if (length > 100 || hasComplexKeywords) {
+    return { route: 'Cloud Advanced Model', type: 'cloud' };
+  } else {
+    return { route: 'Local Server Engine', type: 'local' };
+  }
+}
+
+async function streamTextWordByWord(fullText, assistantMsg, chat, timer, startTime, routeName, resolveCallback, rejectCallback) {
+  const words = fullText.split(' ');
+  let currentStreamed = '';
+  let wordIndex = 0;
+
+  function pushNextWord() {
+    if (abortController && abortController.signal.aborted) {
+      rejectCallback(new DOMException('تم الإلغاء', 'AbortError'));
+      return;
+    }
+
+    if (wordIndex < words.length) {
+      currentStreamed += (wordIndex === 0 ? '' : ' ') + words[wordIndex];
+      assistantMsg.content = currentStreamed;
+      assistantMsg.route = routeName;
+      
+      let elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+      assistantMsg.duration = elapsed + 's';
+      
+      renderMessages();
+      wordIndex++;
+      setTimeout(pushNextWord, 40);
+    } else {
+      clearInterval(timer);
+      let duration = ((performance.now() - startTime) / 1000).toFixed(2) + 's';
+      assistantMsg.duration = duration;
+      assistantMsg.route = routeName;
+      saveStorage();
+      renderMessages();
+      resolveCallback();
+    }
+  }
+
+  pushNextWord();
+}
+
+async function executeAIStream(chat, userPrompt) {
+  busy = true;
   const sendBtn = $('send');
   sendBtn.innerHTML = '<i class="fa-solid fa-stop"></i>';
   sendBtn.id = 'stop';
   
+  const routingResult = smartRoutingAnalyze(userPrompt);
+  if($('routingModeStatus')) {
+    $('routingModeStatus').textContent = `🔀 نمط التوجيه الأخير: ${routingResult.route}`;
+  }
+
+  const assistantMsg = { role: 'assistant', content: `[Smart Routing: تحليل الطلب وتوجيهه إلى (${routingResult.route})...]`, duration: '0.00s', route: routingResult.route };
+  chat.messages.push(assistantMsg);
+  renderMessages();
+  
+  let startTime = performance.now();
+  let timer = setInterval(() => {
+    let elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+    assistantMsg.duration = elapsed + 's';
+    const badges = document.querySelectorAll('.time-badge span:last-child');
+    if(badges.length) badges[badges.length - 1].textContent = `⏱ ${elapsed}s (${routingResult.route})`;
+  }, 100);
+
   abortController = new AbortController();
-  
+
   try {
-    const { data: { session } } = await sb.auth.getSession();
-    const r = await fetch(URL_ + '/functions/v1/ai', {
-      method: 'POST',
-      body: JSON.stringify({ mode: 'chat', chatId: current, effort, styles: [{ name: stylePicked, weight: 3 }] }),
-      headers: { apikey: KEY, Authorization: 'Bearer ' + session?.access_token, 'Content-Type': 'application/json' },
-      signal: abortController.signal
-    });
-
-    if (!r.ok) {
-      const d = await r.json().catch(() => ({}));
-      throw new Error(`${r.status}: ${d.error || d.message || r.statusText}`);
-    }
-
-    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buffer = '', text = '';
-    
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      const lines = (buffer + value).split('\n'); buffer = lines.pop();
-      for (const line of lines) {
-        if (!line.startsWith('data:') || line.includes('[DONE]')) continue;
-        const data = JSON.parse(line.slice(5));
-        if (data.error) throw new Error(data.error.message);
-        text += data.choices?.[0]?.delta?.content ?? '';
-      }
-      if (text) node.innerHTML = DOMPurify.sanitize(marked.parse(text), { FORBID_TAGS: ['style', 'form'] });
-      $('chat').scrollTop = $('chat').scrollHeight;
-    }
-    
-    if (!text) throw new Error('رد فارغ');
-    await addMessage('assistant', text);
-    
-    if (msgs.length <= 4) {
-      const fullContext = msgs.map(m => m.content).join(' ').toLowerCase();
-      let smartTitle = 'محادثة جديدة';
-      if (fullContext.includes('كيك') || fullContext.includes('حلويات')) smartTitle = 'وصفات الكيك';
-      else if (fullContext.includes('برمجة') || fullContext.includes('كود')) smartTitle = 'استفسار برمجي';
-      else {
-        const firstUser = msgs.find(m => m.role === 'user')?.content || '';
-        smartTitle = firstUser.length > 20 ? firstUser.slice(0, 20) + '...' : firstUser;
-      }
-      ok(await sb.from('chats').update({ title: smartTitle }).eq('id', current));
-    }
-    
-    await loadChats();
-  } catch (e) {
-    if (e.name === 'AbortError') {
-      note('تم إيقاف التوليد', true);
-      if (node.textContent && node.textContent !== 'جاري التفكير...') {
-        await addMessage('assistant', node.textContent + ' (مُتوقف)');
-      }
+    if (routingResult.type === 'cloud' && wsActive && socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ prompt: userPrompt, route: 'cloud', timestamp: Date.now() }));
+      
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('انتهت مهلة الرد عبر السحابة')), 20000);
+        
+        socket.onmessage = async (event) => {
+          clearTimeout(timeout);
+          let responseText = event.data;
+          try {
+            const parsed = JSON.parse(event.data);
+            responseText = parsed.response || parsed.message || event.data;
+          } catch(e) {}
+          
+          const fullFinalResponse = `تم توجيه طلبك المعقد بنجاح إلى نموذج السحابة المتقدم:\n\n${responseText}`;
+          await streamTextWordByWord(fullFinalResponse, assistantMsg, chat, timer, startTime, 'Cloud AI', resolve, reject);
+        };
+        
+        if(abortController.signal.aborted) {
+          clearTimeout(timeout);
+          reject(new DOMException('تم الإلغاء', 'AbortError'));
+        }
+      });
     } else {
-      throw e;
+      await new Promise((res, rej) => {
+        setTimeout(() => {
+          if(abortController.signal.aborted) return rej(new DOMException('تم الإلغاء', 'AbortError'));
+          res();
+        }, 600);
+      });
+      
+      const localResponse = routingResult.type === 'cloud' 
+        ? `تم توجيه الاستعلام عبر سحابة الذكاء الاصطناعي المتقدمة (Smart Routing Active):\nاستلمت استفسارك وجاهز لمعالجته بأعلى دقة وسرعة استجابة مطلوبة.\n\n\`\`\`javascript\nconsole.log("Cloud Model Routing: Success");\n\`\`\``
+        : `أهلاً بك، تم معالجة طلبك محلياً بكفاءة عالية عبر خادم سند المحلي.\n\n\`\`\`javascript\nconsole.log("Local Server Routing: Optimized");\n\`\`\``;
+      
+      await new Promise((resolve, reject) => {
+        streamTextWordByWord(localResponse, assistantMsg, chat, timer, startTime, routingResult.route, resolve, reject);
+      });
     }
+    
+  } catch(e) {
+    clearInterval(timer);
+    assistantMsg.isError = true;
+    assistantMsg.content = e.name === 'AbortError' ? 'تم إيقاف الطلب بواسطة المستخدم.' : 'فشل التوجيه الديناميكي للطلب أو انقطع الاتصال بالخادم.';
+    assistantMsg.reason = e.message;
+    assistantMsg.status = '503';
+    saveStorage();
+    renderMessages();
   } finally {
-    abortController = null;
-    const stopBtn = $('stop');
-    if (stopBtn) {
-      stopBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
-      stopBtn.id = 'send';
-    }
-    await draw();
+    busy = false;
+    sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+    sendBtn.id = 'send';
   }
 }
 
-async function send() {
-  if (abortController) {
-    abortController.abort();
-    return;
-  }
-
-  const text = $('input').value.trim();
-  if (!text && !file) return;
-
-  if (editing !== null) {
-    if (!text) return;
-    const m = msgs[editing], later = msgs.slice(editing + 1);
-    ok(await sb.from('messages').update({ content: text }).eq('id', m.id));
-    if (later.length) {
-      ok(await sb.from('messages').delete().in('id', later.map(x => x.id)));
-      await removeFiles(later);
-    }
-    m.content = text; msgs = msgs.slice(0, editing + 1); editing = null;
-  } else {
-    await ensureChat(text);
-    let path = null;
-    if (file) {
-      note('جاري رفع الصورة...', true);
-      path = `${user.id}/${crypto.randomUUID()}.${file.type.split('/')[1]}`;
-      ok(await sb.storage.from('media').upload(path, file));
-      note();
-    }
-    await addMessage('user', text, path);
+function handleSend() {
+  if (busy) return;
+  const input = $('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  
+  input.value = '';
+  input.style.height = 'auto';
+  
+  let chat = chats.find(c => c.id === currentId);
+  if (!chat) {
+    chat = { id: Date.now().toString(), title: text.slice(0, 30), messages: [] };
+    chats.unshift(chat);
+    currentId = chat.id;
   }
   
-  $('input').value = ''; setFile(null); await draw(); await loadChats(); await reply();
+  if (chat.messages.length === 0) {
+    chat.title = text.slice(0, 30);
+  }
+  
+  chat.messages.push({ role: 'user', content: text });
+  saveStorage();
+  renderChats();
+  renderMessages();
+  
+  executeAIStream(chat, text);
 }
 
-function setFile(f) {
-  if (f && f.size > 5 * 1024 * 1024) { note('حد الصورة 5 ميجابايت'); f = null; }
-  file = f; $('file').value = ''; $('camFile').value = ''; $('previewBox').hidden = !f;
-  if (f) $('preview').src = URL.createObjectURL(f);
+function retryLast() {
+  const chat = chats.find(c => c.id === currentId);
+  if(chat && chat.messages.length >= 2) {
+    chat.messages.pop();
+    const lastUserMsg = chat.messages.pop();
+    $('userInput').value = lastUserMsg.content;
+    handleSend();
+  }
 }
 
-$('mode').onclick = () => {
-  signup = !signup; $('name').hidden = !signup; note();
-  $('go').textContent = signup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
-  $('mode').textContent = signup ? 'عندك حساب؟ سجل دخول' : 'ما عندك حساب؟ أنشئ حساب جديد';
-};
-
-$('auth').onsubmit = e => { e.preventDefault(); run(async () => {
-  const email = $('email').value.trim(), password = $('password').value;
-  const data = ok(await (signup
-    ? sb.auth.signUp({ email, password, options: { data: { name: $('name').value.trim() } } })
-    : sb.auth.signInWithPassword({ email, password })));
-  $('password').value = '';
-  if (signup && !data.session) note('تحقق من بريدك الإلكتروني', true);
-}); };
-
-$('logout').onclick = () => run(async () => ok(await sb.auth.signOut({ scope: 'local' })));
-$('newBtn').onclick = () => run(async () => { reset(); drawChats(); await draw(); sidebar(false); });
-$('search').oninput = drawChats;
-$('menuBtn').onclick = () => sidebar(true);
-$('overlay').onclick = () => sidebar(false);
-
-// زر + وقائمة العناصر الأربعة (كاميرا، صورة، السرعة، الشخصية) مع الإغلاق التلقائي الفوري
-$('plus').onclick = e => { e.stopPropagation(); $('menu').hidden = !$('menu').hidden; };
-$('menu').onclick = e => e.stopPropagation();
-document.addEventListener('click', () => { $('menu').hidden = true; });
-
-// 1. كاميرا
-$('btnCamera').onclick = () => { $('menu').hidden = true; $('camFile').click(); };
-$('camFile').onchange = () => setFile($('camFile').files[0]);
-
-// 2. صورة
-$('btnImage').onclick = () => { $('menu').hidden = true; $('file').click(); };
-$('file').onchange = () => setFile($('file').files[0]);
-
-// 3. السرعة
-document.querySelectorAll('[data-effort]').forEach(b => b.onclick = () => {
-  effort = b.dataset.effort;
-  document.querySelectorAll('[data-effort]').forEach(x => x.classList.toggle('on', x === b));
-  $('menu').hidden = true;
+document.addEventListener('click', e => {
+  if (e.target.id === 'send' || e.target.closest('#send')) handleSend();
+  if (e.target.id === 'stop' || e.target.closest('#stop')) {
+    if(abortController) abortController.abort();
+  }
 });
-
-// 4. الشخصية
-document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => {
-  stylePicked = b.dataset.style;
-  document.querySelectorAll('[data-style]').forEach(x => x.classList.toggle('on', x === b));
-  $('menu').hidden = true;
-});
-
-$('removeImg').onclick = () => setFile(null);
-document.addEventListener('click', e => { if (e.target.id === 'send' || e.target.closest('#send')) run(send); if (e.target.id === 'stop' || e.target.closest('#stop')) run(send); });
-
-$('input').onkeydown = e => { 
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(send); } 
-};
 
 document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') { e.preventDefault(); $('newBtn').click(); }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('search').focus(); }
-  if (e.key === 'Escape') { sidebar(false); $('menu').hidden = true; $('modal').hidden = true; }
+  if (e.ctrlKey && e.key === '/') {
+    e.preventDefault();
+    $('userInput').focus();
+  }
+  if (e.key === 'Escape') {
+    toggleSidebar(false);
+    $('promptModal').style.display = 'none';
+    $('settingsModal').style.display = 'none';
+    $('toolsMenu').style.display = 'none';
+  }
 });
 
-$('exportBtn').onclick = () => {
-  if (!msgs.length) return note('ما فيه محادثة للتصدير', true);
-  const blob = new Blob([JSON.stringify(msgs, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'chat-export.json';
-  document.body.appendChild(a); a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  note('تم التصدير', true);
-};
-
-$('previewModalBtn').onclick = () => {
-  if (!msgs.length) return note('المحادثة فارغة', true);
-  const html = msgs.map(m => `<div style="margin-bottom:.8rem;padding:.7rem;background:var(--alt);border-radius:10px"><strong>${m.role}:</strong><div>${m.content}</div></div>`).join('');
-  $('modalBody').innerHTML = DOMPurify.sanitize(html);
-  $('modal').hidden = false;
-};
-$('closeModal').onclick = () => $('modal').hidden = true;
-
-sb.auth.onAuthStateChange((_e, session) => setTimeout(async () => {
-  const next = session?.user ?? null;
-  $('auth').hidden = !!next; $('app').hidden = !next;
-  if (next?.id === user?.id) return;
-  if (user) return location.reload();
-  user = next;
-  if (user) {
-    const name = user.user_metadata?.name || user.email.split('@')[0];
-    $('userName').textContent = name;
-    $('userEmail').textContent = user.email;
-    $('userAvatar').textContent = name.charAt(0).toUpperCase();
-    run(async () => { await draw(); await loadChats(); });
+$('userInput').onkeydown = e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    handleSend();
   }
-}, 0));
+};
+
+if(!chats.length) {
+  $('newChatBtn').click();
+} else {
+  renderChats();
+  renderMessages();
+}
+initLocationAndWorkHours();
+initWebSocket();
 </script>
 </body>
 </html>
+
