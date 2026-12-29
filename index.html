@@ -143,6 +143,7 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
     <input id="authPassword" type="password" placeholder="كلمة المرور (6 أحرف أو أكثر)" dir="ltr" minlength="6" required>
     <button style="background:var(--accent);color:#fff;padding:.8rem;border-radius:10px;font-weight:700;">دخول</button>
     <button type="button" id="signupBtn" style="color:var(--muted);font-size:.85rem;">إنشاء حساب جديد</button>
+    <button type="button" id="guestBtn" style="border:1px solid var(--border);padding:.8rem;border-radius:10px;">الدخول بدون حساب</button>
   </form>
 </div>
 
@@ -199,8 +200,9 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 
     <div class="list" id="chatList"></div>
     
-    <button class="menu-item" id="logoutBtn" style="justify-content:center;margin-top:auto;"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
-    <button class="menu-item" onclick="openSettings()" style="background:var(--surface); border:1px solid var(--border); justify-content:center;"><i class="fa-solid fa-gear"></i> الإعدادات</button>
+    <button class="menu-item" onclick="openSettings()" style="background:var(--surface); border:1px solid var(--border); justify-content:center; margin-top:auto;"><i class="fa-solid fa-gear"></i> الإعدادات</button>
+    <button class="menu-item" id="logoutBtn" style="display:none;justify-content:center;"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</button>
+    <button class="menu-item" id="accountBtn" style="border:1px solid var(--border);"><i class="fa-solid fa-circle-user" style="font-size:1.4rem;"></i> <span id="accountName" dir="auto" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span></button>
   </aside>
   
   <main>
@@ -790,17 +792,28 @@ $('signupBtn').onclick = async () => {
   else if(!data.session) showToast('تحقق من بريدك الإلكتروني');
 };
 
+$('guestBtn').onclick = async () => {
+  const { error } = await supabaseClient.auth.signInAnonymously();
+  if(error) showToast('خطأ: ' + error.message);
+};
+
+$('accountBtn').onclick = () => {
+  $('logoutBtn').style.display = $('logoutBtn').style.display === 'none' ? 'flex' : 'none';
+};
+
 $('logoutBtn').onclick = async () => {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if(session?.user.is_anonymous && !confirm('أنت داخل كضيف، وإذا طلعت ما تقدر ترجع لمحادثاتك. تطلع؟')) return;
   await supabaseClient.auth.signOut({ scope: 'local' });
 };
 
 supabaseClient.auth.onAuthStateChange((_e, session) => setTimeout(() => {
-  const user = session && !session.user.is_anonymous ? session.user : null;
+  const user = session?.user ?? null;
   $('authScreen').style.display = user ? 'none' : 'flex';
   if((user?.id || null) === userId) return;
   if(userId) return location.reload();
   userId = user.id;
-  $('settingUsername').value = user.email;
+  $('settingUsername').value = $('accountName').textContent = user.email || 'ضيف';
   loadChats();
 }, 0));
 
