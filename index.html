@@ -422,6 +422,8 @@ function openPreviewInTab() {
 
 function closePreview() {
   $('workspace').classList.remove('preview-open');
+  activePreviewHtml = '';
+  $('previewFrame').srcdoc = '';
 }
 
 document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
@@ -573,6 +575,7 @@ function createNewChat() {
   const newC = { id: Date.now().toString(), title: 'محادثة جديدة', messages: [], thinking: 'normal', archived: false, pinned: false };
   chats.unshift(newC);
   currentId = newC.id;
+  closePreview();
   markThinking();
   renderChats();
   renderMessages();
@@ -676,14 +679,37 @@ function showStreaming(chatObj, reply) {
   if(atBottom) box.scrollTop = box.scrollHeight;
 }
 
-async function updateTitle(chatObj) {
-  const count = chatObj.messages.filter(m => m.role === 'user').length;
-  if(chatObj.renamed || (count !== 1 && count !== 3)) return;
+async function askTitle(messages) {
+  const first = messages.find(m => m.role === 'user');
+  if(!first) return '';
+  const fallback = (first.content || first.attachments?.[0]?.name || '').trim().split(/\s+/).slice(0, 5).join(' ').slice(0, 40);
   try {
-    const history = toHistory(chatObj.messages).map(m => ({ role: m.role, content: m.content }));
-    const { title } = await (await callAI({ mode: 'title', messages: history })).json();
-    if(title && !chatObj.renamed) { chatObj.title = title; saveChat(chatObj); renderChats(); }
-  } catch(e) { console.error(e); }
+    const prompt = 'اقترح عنوانا قصيرا من كلمتين إلى خمس كلمات لمحادثة تبدأ بالرسالة التالية. اكتب العنوان فقط بدون أي شرح أو علامات:\n\n' + (first.content || fallback).slice(0, 500);
+    const r = await callAI({ messages: [{ role: 'user', content: prompt, files: [], images: [] }], effort: 'fast' });
+    let title = '';
+    for(const line of (await r.text()).split('\n')) {
+      if(!line.startsWith('data:') || line.includes('[DONE]')) continue;
+      title += JSON.parse(line.slice(5)).choices?.[0]?.delta?.content ?? '';
+    }
+    title = (title.trim().split('\n')[0] || '').replace(/["'*#«»]/g, '').trim().slice(0, 50);
+    return title || fallback;
+  } catch(e) { console.error(e); return fallback; }
+}
+
+const needsTitle = (c) => !c.renamed && c.title === 'محادثة جديدة' && c.messages?.some(m => m.role === 'user');
+
+async function updateTitle(chatObj) {
+  if(!needsTitle(chatObj)) return;
+  const title = await askTitle(chatObj.messages);
+  if(!title || !needsTitle(chatObj) || !chats.includes(chatObj)) return;
+  chatObj.title = title;
+  renderChats();
+  const { error } = await supabaseClient.from('sanad_chats').update({ title }).eq('id', chatObj.id);
+  if(error) showToast('تعذر حفظ اسم المحادثة: ' + error.message);
+}
+
+async function titleOldChats() {
+  for(const c of chats.filter(needsTitle).slice(0, 10)) await updateTitle(c);
 }
 
 function stopGeneration() { activeGenerationController?.abort(); }
@@ -863,6 +889,7 @@ async function loadChats() {
     markThinking();
     renderChats();
     renderMessages();
+    titleOldChats();
   }
 }
 
