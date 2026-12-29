@@ -65,7 +65,7 @@ header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-cont
 .msg.user { background: var(--alt); padding: 1rem 1.2rem; border-radius: 16px; border: 1px solid var(--border); max-width: 85%; align-self: flex-start; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
 .msg.assistant { background: transparent; border: none; max-width: 100%; align-self: stretch; }
 
-.msg-header { display: flex; align-items: center; justify-content: space-between; font-size: .8rem; color: var(--muted); margin-bottom: -2px; }
+.msg-header { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: .8rem; color: var(--muted); margin-bottom: -2px; }
 .msg-content { display: flex; flex-direction: column; gap: 8px; }
 .msg-attachments-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
 .attachment-chip { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: .8rem; }
@@ -700,8 +700,8 @@ function renderMessages() {
   cont.innerHTML = activeChat.messages.map((m, idx) => `
     <div class="msg ${m.role}">
       <div class="msg-header">
-        <span>${m.role === 'user' ? 'أنت' : 'سند AI'} (${m.timestamp || ''})</span>
         ${m.role === 'assistant' && m.elapsed ? `<span class="thinking-timer" data-timer-idx="${idx}"><i class="fa-regular fa-clock"></i> ${esc(m.elapsed)}</span>` : ''}
+        <span>${m.role === 'user' ? 'أنت' : 'سند AI'} (${m.timestamp || ''})</span>
       </div>
       <div class="msg-content">
         ${m.attachments && m.attachments.length > 0 ? `
@@ -709,7 +709,7 @@ function renderMessages() {
             ${m.attachments.map(att => `<div class="attachment-chip"><i class="fa-solid ${att.type === 'image' ? 'fa-image' : 'fa-file'}"></i> ${esc(att.name)}</div>`).join('')}
           </div>
         ` : ''}
-        <div ${m.role === 'user' ? 'style="white-space:pre-wrap"' : ''}>${m.role === 'user' ? esc(m.content) : (m.content ? DOMPurify.sanitize(marked.parse(m.content), { FORBID_TAGS: ['style', 'form'] }) : `<span class="thinking-status">جاري التفكير... <span class="thinking-timer" data-timer-idx="${idx}"><i class="fa-regular fa-clock"></i> ${m.elapsed || '0.0s'}</span></span>`)}</div>
+        <div ${m.role === 'user' ? 'style="white-space:pre-wrap"' : ''}>${m.role === 'user' ? esc(m.content) : (m.content ? DOMPurify.sanitize(marked.parse(m.content), { FORBID_TAGS: ['style', 'form'] }) : `<span class="thinking-status">جاري التفكير...</span>`)}</div>
       </div>
       <div class="msg-actions">
         <button onclick="copyMsg(${idx})" title="نسخ" aria-label="نسخ"><i class="fa-solid fa-copy"></i></button>
