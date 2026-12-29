@@ -493,7 +493,7 @@ async function callAI(body, signal) {
   const r = await fetch(SUPABASE_URL + '/functions/v1/ai', {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ ...body, name: userName }),
     signal
   });
   if(!r.ok) {
@@ -807,13 +807,28 @@ $('logoutBtn').onclick = async () => {
   await supabaseClient.auth.signOut({ scope: 'local' });
 };
 
+let userName = '';
+
+// يسأل عن الاسم أول مرة ويحفظه في الحساب
+async function askName(user) {
+  userName = user.user_metadata?.name || '';
+  if(!userName) {
+    userName = (prompt('وش اسمك؟') || '').trim().slice(0, 30);
+    if(userName) {
+      const { error } = await supabaseClient.auth.updateUser({ data: { name: userName } });
+      if(error) showToast('تعذر حفظ الاسم: ' + error.message);
+    }
+  }
+  $('settingUsername').value = $('accountName').textContent = userName || user.email || 'ضيف';
+}
+
 supabaseClient.auth.onAuthStateChange((_e, session) => setTimeout(() => {
   const user = session?.user ?? null;
   $('authScreen').style.display = user ? 'none' : 'flex';
   if((user?.id || null) === userId) return;
   if(userId) return location.reload();
   userId = user.id;
-  $('settingUsername').value = $('accountName').textContent = user.email || 'ضيف';
+  askName(user);
   loadChats();
 }, 0));
 
