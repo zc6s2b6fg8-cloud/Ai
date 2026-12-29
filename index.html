@@ -118,9 +118,8 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .msg-content pre { direction: ltr; overflow: auto; background: var(--surface); padding: .7rem; border-radius: 10px; }
 .msg-content ul, .msg-content ol { padding-inline-start: 1.4rem; }
 #thinkingMenu .menu-item.active { background: var(--accent); color: #fff; }
-#authScreen { position: fixed; inset: 0; z-index: 150; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+#authScreen { position: fixed; inset: 0; z-index: 150; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 1rem; }
 #authScreen input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem; width: 100%; }
-.auth-note { font-size: .78rem; color: var(--muted); line-height: 1.5; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -142,7 +141,6 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
     <button style="background:var(--accent);color:#fff;padding:.8rem;border-radius:10px;font-weight:700;">دخول</button>
     <button type="button" id="signupBtn" style="color:var(--muted);font-size:.85rem;">إنشاء حساب جديد</button>
     <button type="button" id="guestBtn" style="border:1px solid var(--border);padding:.8rem;border-radius:10px;">الدخول بدون حساب</button>
-    <p class="auth-note">ملاحظة: لا يمكن تكرار نفس البريد الإلكتروني لحسابين مختلفين. وضع الضيف يعمل محلياً إذا كان تسجيل الضيوف معطلاً في Supabase.</p>
   </form>
 </div>
 
@@ -281,9 +279,6 @@ try {
   console.error("Supabase init error:", e);
 }
 
-const GUEST_CHATS_KEY = "sanad_guest_chats_v1";
-const GUEST_MODE_KEY = "sanad_guest_mode_v1";
-
 let chats = [
   { id: '1', title: 'محادثة جديدة', messages: [], thinking: 'normal', archived: false, pinned: false }
 ];
@@ -291,7 +286,6 @@ let currentId = '1';
 let currentPendingAttachments = [];
 let isGenerating = false;
 let activeGenerationController = null;
-let isGuestLocal = false;
 let userId = null;
 let userName = '';
 
@@ -478,18 +472,11 @@ const esc = (t) => String(t).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`)
 const EFFORTS = { normal: 'fast', advanced: 'balanced', intensive: 'deep' };
 
 async function callAI(body, signal) {
-  const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
-  if(!isGuestLocal) {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if(!session) throw new Error('سجل دخولك من جديد');
-    headers.Authorization = 'Bearer ' + session.access_token;
-  } else {
-    headers.Authorization = 'Bearer ' + SUPABASE_KEY;
-  }
-
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if(!session) throw new Error('سجل دخولك من جديد');
   const r = await fetch(SUPABASE_URL + '/functions/v1/ai', {
     method: 'POST',
-    headers,
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...body, name: userName || 'ضيف' }),
     signal
   });
@@ -670,9 +657,7 @@ function renameChat(id) {
 function deleteChat(id) {
   if(confirm('هل أنت متأكد من حذف هذه المحادثة نهائياً؟')) {
     chats = chats.filter(x => x.id !== id);
-    if(isGuestLocal) {
-      localStorage.setItem(GUEST_CHATS_KEY, JSON.stringify(chats));
-    } else if(userId && supabaseClient) {
+    if(userId && supabaseClient) {
       supabaseClient.from('sanad_chats').delete().eq('id', id).then(({ error }) => {
         if(error) showToast('تعذر الحذف: ' + error.message);
       });
@@ -740,7 +725,7 @@ async function saveSettings() {
   if(nextName) {
     userName = nextName;
     $('accountName').textContent = userName;
-    if(!isGuestLocal && userId && supabaseClient) {
+    if(userId && supabaseClient) {
       const { error } = await supabaseClient.auth.updateUser({ data: { name: userName } });
       if(error) return showToast('تعذر حفظ الاسم: ' + error.message);
     }
@@ -753,19 +738,8 @@ $('shareChatBtn').onclick = () => showToast('تم نسخ رابط مشاركة �
 $('modelSelectBtn').onclick = () => showToast('النموذج الحالي: سند (متطور)');
 
 async function saveChat(c) {
-  if(!chats.includes(c)) return;
+  if(!userId || !supabaseClient || !chats.includes(c)) return;
   const messages = c.messages.map(m => ({ ...m, attachments: (m.attachments || []).map(a => ({ name: a.name, type: a.type })) }));
-
-  if(isGuestLocal) {
-    const snapshot = chats.map(ch => ({
-      ...ch,
-      messages: (ch.messages || []).map(m => ({ ...m, attachments: (m.attachments || []).map(a => ({ name: a.name, type: a.type })) }))
-    }));
-    localStorage.setItem(GUEST_CHATS_KEY, JSON.stringify(snapshot));
-    return;
-  }
-
-  if(!userId || !supabaseClient) return;
   const { error } = await supabaseClient.from('sanad_chats').upsert({
     user_id: userId, id: c.id, title: c.title, updated_at: new Date().toISOString(),
     data: { messages, thinking: c.thinking, renamed: !!c.renamed }
@@ -774,19 +748,6 @@ async function saveChat(c) {
 }
 
 async function loadChats() {
-  if(isGuestLocal) {
-    try {
-      const saved = JSON.parse(localStorage.getItem(GUEST_CHATS_KEY) || '[]');
-      chats = Array.isArray(saved) && saved.length ? saved : [{ id: '1', title: 'محادثة جديدة', messages: [], thinking: 'normal', archived: false, pinned: false }];
-    } catch {
-      chats = [{ id: '1', title: 'محادثة جديدة', messages: [], thinking: 'normal', archived: false, pinned: false }];
-    }
-    currentId = chats[0].id;
-    renderChats();
-    renderMessages();
-    return;
-  }
-
   const { data, error } = await supabaseClient.from('sanad_chats').select('*').order('updated_at', { ascending: false });
   if(error) return showToast('تعذر تحميل المحادثات: ' + error.message);
   if(data && data.length) {
@@ -804,16 +765,12 @@ const credentials = () => ({ email: $('authEmail').value.trim(), password: $('au
 
 $('authForm').onsubmit = async (e) => {
   e.preventDefault();
-  localStorage.removeItem(GUEST_MODE_KEY);
-  isGuestLocal = false;
   const { error } = await supabaseClient.auth.signInWithPassword(credentials());
   if(error) showToast('خطأ: ' + error.message);
 };
 
 $('signupBtn').onclick = async () => {
   if(!$('authForm').reportValidity()) return;
-  localStorage.removeItem(GUEST_MODE_KEY);
-  isGuestLocal = false;
   const { data, error } = await supabaseClient.auth.signUp(credentials());
   if(error) {
     if(/already registered|already exists/i.test(error.message)) {
@@ -826,35 +783,9 @@ $('signupBtn').onclick = async () => {
   }
 };
 
-function enterLocalGuestMode(notice) {
-  isGuestLocal = true;
-  userId = 'guest-local';
-  userName = 'ضيف';
-  localStorage.setItem(GUEST_MODE_KEY, '1');
-  $('authScreen').style.display = 'none';
-  $('settingUsername').value = $('accountName').textContent = 'ضيف (محلي)';
-  loadChats();
-  showToast(notice || 'تم الدخول كضيف (الحفظ محلي على هذا الجهاز)');
-}
-
 $('guestBtn').onclick = async () => {
-  try {
-    const { data, error } = await supabaseClient.auth.signInAnonymously();
-    if(error) {
-      if(/anonymous.*disabled/i.test(error.message)) {
-        enterLocalGuestMode('دخول الضيوف معطّل في Supabase، تم تفعيل وضع الضيف المحلي.');
-      } else {
-        showToast('خطأ: ' + error.message);
-      }
-      return;
-    }
-    if(data?.user) {
-      localStorage.removeItem(GUEST_MODE_KEY);
-      isGuestLocal = false;
-    }
-  } catch {
-    enterLocalGuestMode('تم تفعيل وضع الضيف المحلي.');
-  }
+  const { error } = await supabaseClient.auth.signInAnonymously();
+  if(error) showToast('خطأ: ' + error.message);
 };
 
 $('accountBtn').onclick = () => {
@@ -862,14 +793,6 @@ $('accountBtn').onclick = () => {
 };
 
 $('logoutBtn').onclick = async () => {
-  if(isGuestLocal) {
-    if(!confirm('أنت داخل كضيف محلي، وإذا طلعت قد تفقد المحادثات غير المحفوظة. تطلع؟')) return;
-    localStorage.removeItem(GUEST_MODE_KEY);
-    isGuestLocal = false;
-    userId = null;
-    $('authScreen').style.display = 'flex';
-    return;
-  }
   const { data: { session } } = await supabaseClient.auth.getSession();
   if(session?.user.is_anonymous && !confirm('أنت داخل كضيف، وإذا طلعت ما تقدر ترجع لمحادثاتك. تطلع؟')) return;
   await supabaseClient.auth.signOut({ scope: 'local' });
@@ -889,25 +812,12 @@ async function askName(user) {
 
 supabaseClient.auth.onAuthStateChange((_e, session) => setTimeout(() => {
   const user = session?.user ?? null;
-  if(user) {
-    localStorage.removeItem(GUEST_MODE_KEY);
-    isGuestLocal = false;
-    $('authScreen').style.display = 'none';
-    if((user?.id || null) === userId) return;
-    if(userId && userId !== 'guest-local') return location.reload();
-    userId = user.id;
-    askName(user);
-    loadChats();
-    return;
-  }
-
-  if(localStorage.getItem(GUEST_MODE_KEY) === '1') {
-    enterLocalGuestMode();
-    return;
-  }
-
-  userId = null;
-  $('authScreen').style.display = 'flex';
+  $('authScreen').style.display = user ? 'none' : 'flex';
+  if((user?.id || null) === userId) return;
+  if(userId) return location.reload();
+  userId = user.id;
+  askName(user);
+  loadChats();
 }, 0));
 
 renderChats();
