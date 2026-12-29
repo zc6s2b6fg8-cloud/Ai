@@ -39,6 +39,7 @@ button:active { transform: scale(0.94); }
 .search-box { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0 .8rem; gap: 8px; margin-top: 4px; }
 .search-box input { width: 100%; padding: .5rem 0; font-size: .85rem; outline: none; }
 .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.section-title { font-size: .75rem; color: var(--muted); font-weight: 700; padding: .4rem .2rem 0; }
 .item { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: .8rem; color: var(--muted); font-size: .88rem; cursor: pointer; min-height: 48px; gap: 8px; position: relative; }
 .item.active, .item:hover { background: var(--alt); color: var(--text); border-color: var(--accent); }
 .item-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
@@ -59,6 +60,8 @@ header { padding: .8rem 1.2rem; display: flex; align-items: center; justify-cont
 .welcome p { font-size: .95rem; color: var(--muted); font-weight: 400; }
 
 .msg { line-height: 1.7; font-size: .95rem; width: 100%; padding: .5rem 0; display: flex; flex-direction: column; gap: .6rem; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
 .msg.user { background: var(--alt); padding: 1rem 1.2rem; border-radius: 16px; border: 1px solid var(--border); max-width: 85%; align-self: flex-start; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
 .msg.assistant { background: transparent; border: none; max-width: 100%; align-self: stretch; }
 
@@ -106,7 +109,7 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .setting-group select, .setting-group input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem; font-size: .9rem; width: 100%; }
 
 #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 15; display: none; }
-#toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: max-content; max-width: 90vw; background: var(--alt); border: 1px solid var(--border); padding: .7rem 1.2rem; border-radius: 10px; z-index: 200; font-size: .88rem; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.3); text-align: center; }
+#toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: max-content; background: var(--alt); border: 1px solid var(--border); padding: .7rem 1.2rem; border-radius: 10px; z-index: 200; font-size: .88rem; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
 
 /* Voice recording overlay bar */
 .voice-bar { display: none; align-items: center; justify-content: space-between; background: var(--alt); border: 1px solid var(--accent); border-radius: 20px; padding: .8rem 1.2rem; animation: pulseGlow 1.5s infinite; }
@@ -120,6 +123,9 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 #thinkingMenu .menu-item.active { background: var(--accent); color: #fff; }
 #authScreen { position: fixed; inset: 0; z-index: 150; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 1rem; }
 #authScreen input { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem; width: 100%; }
+
+.thinking-status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.thinking-timer { display: inline-flex; align-items: center; gap: 4px; font-size: .82rem; font-variant-numeric: tabular-nums; direction: ltr; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -286,15 +292,12 @@ let currentId = '1';
 let currentPendingAttachments = [];
 let isGenerating = false;
 let activeGenerationController = null;
-let userId = null;
-let userName = '';
 
 const showToast = (msg) => {
   const t = $('toast');
   t.textContent = msg;
   t.style.display = 'block';
-  clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => { t.style.display = 'none'; }, 3500);
+  setTimeout(() => t.style.display = 'none', 3000);
 };
 
 const toggleSidebar = (forceState) => {
@@ -353,7 +356,7 @@ function handleFiles(files, type) {
       currentPendingAttachments.push({
         name: file.name,
         size: (file.size / 1024).toFixed(1) + ' KB',
-        type,
+        type: type,
         url: e.target.result
       });
       renderAttachmentsPreview();
@@ -371,7 +374,7 @@ function renderAttachmentsPreview() {
   }
   box.innerHTML = currentPendingAttachments.map((att, idx) => `
     <div class="preview-thumb">
-      ${att.type === 'image' ? `<img src="${att.url}">` : `<div style="font-size:.7rem; padding:4px; text-align:center; word-break:break-all;">${esc(att.name)}</div>`}
+      ${att.type === 'image' ? `<img src="${att.url}">` : `<div style="font-size:.7rem; padding:4px; text-align:center; word-break:break-all;">${att.name}</div>`}
       <div class="remove-file" onclick="removeAttachment(${idx})"><i class="fa-solid fa-xmark"></i></div>
     </div>
   `).join('');
@@ -383,13 +386,17 @@ function removeAttachment(index) {
 }
 
 function triggerCamera() {
+  showToast('جارٍ تفعيل الكاميرا...');
+  setTimeout(() => {
+    currentPendingAttachments.push({
+      name: 'camera_capture.jpg',
+      size: '340 KB',
+      type: 'image',
+      url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="%2th8b5cf6"><path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>'
+    });
+    renderAttachmentsPreview();
+  }, 500);
   $('toolsMenu').style.display = 'none';
-  const camInput = document.createElement('input');
-  camInput.type = 'file';
-  camInput.accept = 'image/*';
-  camInput.capture = 'environment';
-  camInput.onchange = (e) => handleFiles(e.target.files, 'image');
-  camInput.click();
 }
 
 $('micBtn').onclick = () => {
@@ -418,7 +425,6 @@ function createNewChat() {
   markThinking();
   renderChats();
   renderMessages();
-  saveChat(newC);
   toggleSidebar(false);
 }
 
@@ -477,7 +483,7 @@ async function callAI(body, signal) {
   const r = await fetch(SUPABASE_URL + '/functions/v1/ai', {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...body, name: userName || 'ضيف' }),
+    body: JSON.stringify({ ...body, name: userName }),
     signal
   });
   if(!r.ok) {
@@ -504,12 +510,20 @@ async function startAssistantGeneration(chatObj) {
   const reply = {
     role: 'assistant',
     content: '',
+    elapsed: '0.0s',
     thinking: chatObj.thinking,
     timestamp: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
   };
   chatObj.messages.push(reply);
   renderMessages();
   saveChat(chatObj);
+
+  const startTime = Date.now();
+  const timerId = setInterval(() => {
+    const el = $('thinkingTimer');
+    reply.elapsed = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+    if (el) el.innerHTML = `<i class="fa-regular fa-clock"></i> ${reply.elapsed}`;
+  }, 100);
 
   const controller = activeGenerationController = new AbortController();
   try {
@@ -535,6 +549,7 @@ async function startAssistantGeneration(chatObj) {
     if(e.name !== 'AbortError') reply.content += `\n\nخطأ: ${e.message}`;
     else if(!reply.content) reply.content = 'تم إيقاف التوليد';
   }
+  clearInterval(timerId);
   activeGenerationController = null;
   isGenerating = false;
   sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
@@ -595,7 +610,8 @@ function retryMsg() {
   const c = chats.find(x => x.id === currentId);
   if(c && c.messages.length > 0) {
     if(c.messages[c.messages.length - 1].role === 'assistant') c.messages.pop();
-    const lastUserQuery = [...c.messages].reverse().find(m => m.role === 'user');
+    const lastUserQuery = c.messages.reverse().find(m => m.role === 'user');
+    c.messages.reverse();
     if(lastUserQuery) startAssistantGeneration(c);
   }
 }
@@ -620,8 +636,8 @@ function renderChats(filteredList) {
     <div class="item ${c.id === currentId ? 'active' : ''}" onclick="switchChat('${c.id}')">
       <span class="item-title">${esc(c.title)}</span>
       <div class="item-actions">
-        <button class="item-action-btn" onclick="event.stopPropagation(); renameChat('${c.id}')" title="إعادة تسمية"><i class="fa-solid fa-pen"></i></button>
-        <button class="item-action-btn" onclick="event.stopPropagation(); deleteChat('${c.id}')" title="حذف"><i class="fa-solid fa-trash"></i></button>
+        <button class="item-action-btn" onclick="renameChat('${c.id}')" title="إعادة تسمية"><i class="fa-solid fa-pen"></i></button>
+        <button class="item-action-btn" onclick="deleteChat('${c.id}')" title="حذف"><i class="fa-solid fa-trash"></i></button>
       </div>
     </div>
   `).join('');
@@ -657,11 +673,7 @@ function renameChat(id) {
 function deleteChat(id) {
   if(confirm('هل أنت متأكد من حذف هذه المحادثة نهائياً؟')) {
     chats = chats.filter(x => x.id !== id);
-    if(userId && supabaseClient) {
-      supabaseClient.from('sanad_chats').delete().eq('id', id).then(({ error }) => {
-        if(error) showToast('تعذر الحذف: ' + error.message);
-      });
-    }
+    supabaseClient.from('sanad_chats').delete().eq('id', id).then(({ error }) => { if(error) showToast('تعذر الحذف: ' + error.message); });
     if(chats.length === 0) createNewChat();
     else if(currentId === id) currentId = chats[0].id;
     renderChats();
@@ -695,7 +707,7 @@ function renderMessages() {
             ${m.attachments.map(att => `<div class="attachment-chip"><i class="fa-solid ${att.type === 'image' ? 'fa-image' : 'fa-file'}"></i> ${esc(att.name)}</div>`).join('')}
           </div>
         ` : ''}
-        <div ${m.role === 'user' ? 'style="white-space:pre-wrap"' : ''}>${m.role === 'user' ? esc(m.content) : DOMPurify.sanitize(marked.parse(m.content || 'جاري التفكير...'), { FORBID_TAGS: ['style', 'form'] })}</div>
+        <div ${m.role === 'user' ? 'style="white-space:pre-wrap"' : ''}>${m.role === 'user' ? esc(m.content) : (m.content ? DOMPurify.sanitize(marked.parse(m.content), { FORBID_TAGS: ['style', 'form'] }) : `<span class="thinking-status">جاري التفكير... <span class="thinking-timer" id="thinkingTimer"><i class="fa-regular fa-clock"></i> ${m.elapsed || '0.0s'}</span></span>`)}</div>
       </div>
       <div class="msg-actions">
         <button onclick="copyMsg(${idx})" title="نسخ" aria-label="نسخ"><i class="fa-solid fa-copy"></i></button>
@@ -720,16 +732,7 @@ function toggleSettings(force) {
   $('settingsModal').style.display = force ? 'flex' : 'none';
 }
 
-async function saveSettings() {
-  const nextName = ($('settingUsername').value || '').trim().slice(0, 30);
-  if(nextName) {
-    userName = nextName;
-    $('accountName').textContent = userName;
-    if(userId && supabaseClient) {
-      const { error } = await supabaseClient.auth.updateUser({ data: { name: userName } });
-      if(error) return showToast('تعذر حفظ الاسم: ' + error.message);
-    }
-  }
+function saveSettings() {
   showToast('تم حفظ الإعدادات بنجاح');
   toggleSettings(false);
 }
@@ -737,8 +740,10 @@ async function saveSettings() {
 $('shareChatBtn').onclick = () => showToast('تم نسخ رابط مشاركة المحادثة الحالية');
 $('modelSelectBtn').onclick = () => showToast('النموذج الحالي: سند (متطور)');
 
+let userId = null;
+
 async function saveChat(c) {
-  if(!userId || !supabaseClient || !chats.includes(c)) return;
+  if(!userId || !chats.includes(c)) return;
   const messages = c.messages.map(m => ({ ...m, attachments: (m.attachments || []).map(a => ({ name: a.name, type: a.type })) }));
   const { error } = await supabaseClient.from('sanad_chats').upsert({
     user_id: userId, id: c.id, title: c.title, updated_at: new Date().toISOString(),
@@ -750,15 +755,8 @@ async function saveChat(c) {
 async function loadChats() {
   const { data, error } = await supabaseClient.from('sanad_chats').select('*').order('updated_at', { ascending: false });
   if(error) return showToast('تعذر تحميل المحادثات: ' + error.message);
-  if(data && data.length) {
-    chats = data.map(r => ({ id: r.id, title: r.title, ...r.data }));
-    currentId = chats[0].id;
-  } else {
-    chats = [{ id: '1', title: 'محادثة جديدة', messages: [], thinking: 'normal', archived: false, pinned: false }];
-    currentId = '1';
-  }
-  renderChats();
-  renderMessages();
+  chats = data.map(r => ({ id: r.id, title: r.title, ...r.data }));
+  createNewChat();
 }
 
 const credentials = () => ({ email: $('authEmail').value.trim(), password: $('authPassword').value });
@@ -772,15 +770,8 @@ $('authForm').onsubmit = async (e) => {
 $('signupBtn').onclick = async () => {
   if(!$('authForm').reportValidity()) return;
   const { data, error } = await supabaseClient.auth.signUp(credentials());
-  if(error) {
-    if(/already registered|already exists/i.test(error.message)) {
-      showToast('هذا البريد مسجل مسبقاً، لا يمكن تكراره.');
-    } else {
-      showToast('خطأ: ' + error.message);
-    }
-  } else if(!data.session) {
-    showToast('تحقق من بريدك الإلكتروني لتأكيد الحساب');
-  }
+  if(error) showToast('خطأ: ' + error.message);
+  else if(!data.session) showToast('تحقق من بريدك الإلكتروني');
 };
 
 $('guestBtn').onclick = async () => {
@@ -798,9 +789,11 @@ $('logoutBtn').onclick = async () => {
   await supabaseClient.auth.signOut({ scope: 'local' });
 };
 
+let userName = '';
+
 async function askName(user) {
   userName = user.user_metadata?.name || '';
-  if(!userName && !user.is_anonymous) {
+  if(!userName) {
     userName = (prompt('وش اسمك؟') || '').trim().slice(0, 30);
     if(userName) {
       const { error } = await supabaseClient.auth.updateUser({ data: { name: userName } });
