@@ -409,12 +409,17 @@ function extractHtmlForPreview(content) {
   if (!content) return '';
   const blocks = [...content.matchAll(/```([\w-]*)[^\n]*\n([\s\S]*?)(?:```|$)/g)].map(m => ({ lang: m[1].toLowerCase(), code: m[2].trim() }));
   const isPage = (code) => /^\s*(<!--[\s\S]*?-->\s*)*(<!doctype html|<html[\s>]|<body[\s>]|<head[\s>])/i.test(code);
-  const page = blocks.find(x => isPage(x.code)) || blocks.find(x => x.lang === 'html' || x.lang === 'htm');
-  if (!page) return !blocks.length && /<!doctype html|<html[\s>]/i.test(content) ? content.slice(content.search(/<!doctype html|<html[\s>]/i)).trim() : '';
+  // نأخذ أطول صفحة كاملة في الرد، حتى لو كانت علامات الكود ناقصة أو فيه أكثر من قطعة
+  const docs = content.match(/(?:<!doctype html[^>]*>\s*)?<html[\s>][\s\S]*?<\/html>/gi) || [];
+  const longest = (list) => list.sort((x, y) => y.length - x.length)[0];
+  const full = longest(docs);
+  const code = full || longest(blocks.filter(x => x.lang === 'html' || x.lang === 'htm' || isPage(x.code)).map(x => x.code));
+  if (!code) return /<!doctype html/i.test(content) ? content.slice(content.search(/<!doctype html/i)).trim() : '';
+  const page = blocks.find(x => x.code.includes(code));
   // ملفات CSS و JS المنفصلة تندمج داخل الصفحة
   const join = (langs) => blocks.filter(x => x !== page && langs.includes(x.lang)).map(x => x.code).join('\n');
   const css = join(['css']), js = join(['js', 'javascript']);
-  let html = page.code;
+  let html = code;
   if (css) { const tag = `<style>${css}</style>`; html = html.includes('</head>') ? html.replace('</head>', () => tag + '</head>') : tag + html; }
   if (js) { const tag = `<script>${js}<\/script>`; html = html.includes('</body>') ? html.replace('</body>', () => tag + '</body>') : html + tag; }
   return html;
