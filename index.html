@@ -181,6 +181,9 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .msg-content pre { direction: ltr; overflow: auto; background: var(--surface); padding: .7rem; border-radius: 10px; border: 1px solid var(--border); }
 .msg-content ul, .msg-content ol { padding-inline-start: 1.4rem; }
 #thinkingMenu .menu-item.active { background: var(--accent); color: #fff; }
+.mode-text { display: flex; flex-direction: column; gap: 2px; text-align: start; }
+.mode-text strong { font-size: .95rem; color: var(--text); }
+.mode-text small { font-size: .72rem; opacity: .85; font-weight: 400; }
 #authScreen { position: fixed; inset: 0; z-index: 150; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 1rem; }
 #authScreen .pass-field { background: var(--alt); }
 #authScreen input[type="email"] { background: var(--alt); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .85rem; width: 100%; }
@@ -332,17 +335,18 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
           <button type="button" class="menu-item" onclick="triggerCamera()"><i class="fa-solid fa-camera"></i> التقاط بالكاميرا</button>
         </div>
 
-        <div class="dropdown-menu" id="thinkingMenu" style="right: 50px; width: 220px;">
-          <div style="padding: 6px 10px; font-size:0.75rem; color:var(--muted); font-weight:700;">مستوى التفكير</div>
-          <button type="button" class="menu-item" onclick="setThinkingLevel('normal')"><i class="fa-solid fa-bolt"></i> عادي</button>
-          <button type="button" class="menu-item" onclick="setThinkingLevel('advanced')"><i class="fa-solid fa-brain"></i> متقدم</button>
-          <button type="button" class="menu-item" onclick="setThinkingLevel('intensive')"><i class="fa-solid fa-microchip"></i> مكثف</button>
+        <div class="dropdown-menu" id="thinkingMenu" style="right: 50px; width: 260px;">
+          <div style="padding: 6px 10px; font-size:0.75rem; color:var(--muted); font-weight:700;">نمط العمل</div>
+          <button type="button" class="menu-item" data-level="fast" onclick="setThinkingLevel('fast')"><i class="fa-solid fa-bolt"></i><span class="mode-text"><strong>سريع جداً</strong><small>للأشياء البسيطة والأسئلة السريعة</small></span></button>
+          <button type="button" class="menu-item" data-level="normal" onclick="setThinkingLevel('normal')"><i class="fa-solid fa-comment"></i><span class="mode-text"><strong>طبيعي</strong><small>ممتاز ومعقول لأغلب الاستخدام</small></span></button>
+          <button type="button" class="menu-item" data-level="advanced" onclick="setThinkingLevel('advanced')"><i class="fa-solid fa-brain"></i><span class="mode-text"><strong>عالي</strong><small>أذكى وأقوى، ويحلل أكثر</small></span></button>
+          <button type="button" class="menu-item" data-level="legendary" onclick="setThinkingLevel('legendary')"><i class="fa-solid fa-crown"></i><span class="mode-text"><strong>أسطوري</strong><small>للتصميم والبرمجة والمهام الصعبة</small></span></button>
         </div>
 
         <div class="input-box">
           <div class="extra-actions">
             <button class="action-icon-btn" id="plusBtn" type="button" title="مرفقات"><i class="fa-solid fa-plus"></i></button>
-            <button class="action-icon-btn" id="thinkingBtn" type="button" title="مستوى التفكير"><i class="fa-solid fa-brain"></i></button>
+            <button class="action-icon-btn" id="thinkingBtn" type="button" title="نمط العمل"><i class="fa-solid fa-brain"></i></button>
           </div>
           <textarea id="userInput" rows="1" placeholder="اكتب رسالتك هنا... (Shift + Enter لسطر جديد)"></textarea>
           <button class="action-icon-btn" id="micBtn" type="button" title="تسجيل صوتي"><i class="fa-solid fa-microphone"></i></button>
@@ -516,7 +520,7 @@ document.addEventListener('click', () => {
 
 function markThinking() {
   const level = chats.find(x => x.id === currentId)?.thinking || 'normal';
-  $('thinkingMenu').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.getAttribute('onclick').includes(level)));
+  $('thinkingMenu').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.level === (level === 'intensive' ? 'advanced' : level)));
   $('thinkingBtn').classList.toggle('active', level !== 'normal');
 }
 
@@ -524,7 +528,7 @@ function setThinkingLevel(level) {
   const c = chats.find(x => x.id === currentId);
   if(c) {
     c.thinking = level;
-    showToast(`تم ضبط مستوى التفكير: ${level === 'normal' ? 'عادي' : level === 'advanced' ? 'متقدم' : 'مكثف'}`);
+    showToast('النمط: ' + { fast: 'سريع جداً', normal: 'طبيعي', advanced: 'عالي', legendary: 'أسطوري' }[level]);
     markThinking();
     saveChat(c);
   }
@@ -611,13 +615,18 @@ function sendMessage() {
     c.messages.push({ role: 'user', content: txt, attachments: [...currentPendingAttachments], timestamp: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) });
     textarea.value = ''; textarea.style.height = 'auto';
     currentPendingAttachments = [];
+    if(!c.renamed && c.title === 'محادثة جديدة') {
+      c.title = shortTitle(c.messages[c.messages.length - 1]) || c.title;
+      c.provisional = true;
+    }
     renderAttachmentsPreview(); renderChats(); renderMessages();
     startAssistantGeneration(c);
   }
 }
 
 const esc = (t) => String(t).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
-const EFFORTS = { normal: 'fast', advanced: 'balanced', intensive: 'deep' };
+const EFFORTS = { fast: 'fast', normal: 'balanced', advanced: 'deep', intensive: 'deep', legendary: 'deep' };
+const LEGENDARY_NOTE = '\n\n(تعليمات النمط الأسطوري: حلل الطلب بعمق وخطط قبل الإجابة. في البرمجة اكتب كودا كاملا يعمل وراجعه من الأخطاء. في التصميم قدم تصميما متقنا ومميزا ومتجاوبا مع الجوال.)';
 
 async function callAI(body, signal) {
   const { data: { session } } = await supabaseClient.auth.getSession();
@@ -652,7 +661,9 @@ async function startAssistantGeneration(chatObj) {
 
   const controller = activeGenerationController = new AbortController();
   try {
-    const r = await callAI({ messages: toHistory(chatObj.messages), effort: EFFORTS[chatObj.thinking] }, controller.signal);
+    const history = toHistory(chatObj.messages.slice(0, -1));
+    if(chatObj.thinking === 'legendary') history[history.length - 1].content += LEGENDARY_NOTE;
+    const r = await callAI({ messages: history, effort: EFFORTS[chatObj.thinking] || 'balanced' }, controller.signal);
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
     for(;;) {
@@ -695,7 +706,7 @@ function showStreaming(chatObj, reply) {
 async function askTitle(messages) {
   const first = messages.find(m => m.role === 'user');
   if(!first) return '';
-  const fallback = (first.content || first.attachments?.[0]?.name || '').trim().split(/\s+/).slice(0, 5).join(' ').slice(0, 40);
+  const fallback = shortTitle(first);
   try {
     const prompt = 'اقترح عنوانا قصيرا من كلمتين إلى خمس كلمات لمحادثة تبدأ بالرسالة التالية. اكتب العنوان فقط بدون أي شرح أو علامات:\n\n' + (first.content || fallback).slice(0, 500);
     const r = await callAI({ messages: [{ role: 'user', content: prompt, files: [], images: [] }], effort: 'fast' });
@@ -705,20 +716,22 @@ async function askTitle(messages) {
       title += JSON.parse(line.slice(5)).choices?.[0]?.delta?.content ?? '';
     }
     title = (title.trim().split('\n')[0] || '').replace(/["'*#«»]/g, '').trim().slice(0, 50);
-    return title || fallback;
-  } catch(e) { console.error(e); return fallback; }
+    return title;
+  } catch(e) { console.error(e); return ''; }
 }
 
-const needsTitle = (c) => !c.renamed && c.title === 'محادثة جديدة' && c.messages?.some(m => m.role === 'user');
+const needsTitle = (c) => !c.renamed && (c.title === 'محادثة جديدة' || c.provisional) && c.messages?.some(m => m.role === 'user');
+
+const shortTitle = (m) => (m?.content || m?.attachments?.[0]?.name || '').trim().split(/\s+/).slice(0, 5).join(' ').slice(0, 40);
 
 async function updateTitle(chatObj) {
   if(!needsTitle(chatObj)) return;
   const title = await askTitle(chatObj.messages);
   if(!title || !needsTitle(chatObj) || !chats.includes(chatObj)) return;
   chatObj.title = title;
+  chatObj.provisional = false;
   renderChats();
-  const { error } = await supabaseClient.from('sanad_chats').update({ title }).eq('id', chatObj.id);
-  if(error) showToast('تعذر حفظ اسم المحادثة: ' + error.message);
+  await saveChat(chatObj, true);
 }
 
 async function titleOldChats() {
@@ -914,17 +927,17 @@ $('modelSelectBtn').onclick = () => showToast('النموذج الحالي: سن
 
 let userId = null;
 
-async function saveChat(c) {
+async function saveChat(c, keepTime) {
   if(!userId || !chats.includes(c)) return;
   const messages = c.messages.map(m => ({ ...m, attachments: (m.attachments || []).map(a => ({ name: a.name, type: a.type })) }));
-  const { error } = await supabaseClient.from('sanad_chats').upsert({ user_id: userId, id: c.id, title: c.title, updated_at: new Date().toISOString(), data: { messages, thinking: c.thinking, renamed: !!c.renamed, pinned: !!c.pinned } });
+  const { error } = await supabaseClient.from('sanad_chats').upsert({ user_id: userId, id: c.id, title: c.title, updated_at: (keepTime && c.updatedAt) || (c.updatedAt = new Date().toISOString()), data: { messages, thinking: c.thinking, renamed: !!c.renamed, provisional: !!c.provisional, pinned: !!c.pinned } });
   if(error) showToast('تعذر الحفظ: ' + error.message);
 }
 
 async function loadChats() {
   const { data, error } = await supabaseClient.from('sanad_chats').select('*').order('updated_at', { ascending: false });
   if(error) return showToast('تعذر تحميل المحادثات: ' + error.message);
-  chats = (data || []).map(r => ({ id: String(r.id), title: r.title || 'محادثة جديدة', messages: [], thinking: 'normal', ...r.data }));
+  chats = (data || []).map(r => ({ id: String(r.id), title: r.title || 'محادثة جديدة', messages: [], thinking: 'normal', updatedAt: r.updated_at, ...r.data }));
   if (chats.length === 0) {
     createNewChat();
   } else {
