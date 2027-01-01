@@ -213,6 +213,11 @@ header { position: relative; }
 .style-chip small { font-size: .72rem; color: var(--muted); text-align: center; }
 .style-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .style-chip[aria-pressed="true"] small { color: #fff; }
+#scrollDownBtn { position: absolute; top: -48px; left: 50%; transform: translateX(-50%); width: 40px; height: 40px; border-radius: 50%; background: var(--alt); border: 1px solid var(--border); display: none; align-items: center; justify-content: center; z-index: 5; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+#scrollDownBtn:active { transform: translateX(-50%) scale(.95); }
+#previewError { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: .5rem .75rem; background: #3a1518; color: #fecaca; font-size: .8rem; }
+#previewError span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#previewError button { flex-shrink: 0; background: var(--accent); color: #fff; border-radius: 8px; padding: .4rem .8rem; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -331,6 +336,7 @@ header { position: relative; }
       </div>
 
       <div class="foot">
+        <button type="button" id="scrollDownBtn" title="انزل تحت" aria-label="انزل تحت"><i class="fa-solid fa-arrow-down"></i></button>
         <div class="voice-bar" id="voiceBar">
           <div style="display:flex; align-items:center; gap:10px; color:var(--accent);">
             <i class="fa-solid fa-microphone-lines fa-bounce"></i>
@@ -389,6 +395,7 @@ header { position: relative; }
           <button type="button" class="action-icon-btn" onclick="closePreview()" title="إغلاق المعاينة"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
+      <div id="previewError"><span></span><button type="button" onclick="fixPreviewError()">خل سند يصلحه</button></div>
       <div class="preview-frame-wrap">
         <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
       </div>
@@ -471,8 +478,27 @@ function previewImages() {
   document.addEventListener('DOMContentLoaded', scan);
 }
 
+// يعمل داخل المعاينة: يمنع الأعطال الشائعة ويبلغ سند بالأخطاء
+function previewGuard() {
+  const memory = () => { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
+  ['localStorage', 'sessionStorage'].forEach(n => { try { window[n].length; } catch(e) { Object.defineProperty(window, n, { value: memory(), configurable: true }); } });
+  const report = (msg) => parent !== window && parent.postMessage({ sanadError: String(msg).slice(0, 300) }, '*');
+  window.addEventListener('error', e => { if (e.message) report(e.message + (e.lineno ? ' (سطر ' + e.lineno + ')' : '')); });
+  window.addEventListener('unhandledrejection', e => report(e.reason?.message || e.reason));
+  // روابط الأقسام تنزل للقسم بدل ما تفتح سند داخل المعاينة
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href]');
+    if (!a) return;
+    const href = a.getAttribute('href');
+    if (/^(mailto:|tel:|javascript:)/i.test(href)) return;
+    e.preventDefault();
+    if (href.startsWith('#')) (href.length > 1 ? document.getElementById(href.slice(1)) : document.body)?.scrollIntoView({ behavior: 'smooth' });
+  });
+  window.addEventListener('submit', e => e.preventDefault());
+}
+
 function addPreviewImages(html) {
-  const tag = `<script>(${previewImages})()<\/script>`;
+  const tag = `<script>(${previewGuard})();(${previewImages})()<\/script>`;
   return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (h) => h + tag) : html.replace(/^(\s*<!doctype[^>]*>)?/i, (d) => d + tag);
 }
 
@@ -484,17 +510,36 @@ function openPreview(msgIdx) {
   activePreviewHtml = addPreviewImages(html);
   $('workspace').classList.add('preview-open');
   reloadPreview();
+  if (/<html[\s>]/i.test(html) && !/<\/html>/i.test(html)) showPreviewError('الكود ناقص، انقطع قبل ما يكتمل');
+}
+
+function showPreviewError(msg) {
+  $('previewError').style.display = msg ? 'flex' : 'none';
+  $('previewError').querySelector('span').textContent = msg;
+}
+window.addEventListener('message', (e) => {
+  if (e.source === $('previewFrame').contentWindow && e.data?.sanadError) showPreviewError(e.data.sanadError);
+});
+function fixPreviewError() {
+  const err = $('previewError').querySelector('span').textContent;
+  if (!err || isGenerating) return;
+  textarea.value = 'الموقع فيه خطأ في المعاينة: ' + err + '\nأصلحه وأعطني ملف الموقع كامل.';
+  closePreview();
+  sendMessage();
 }
 
 function reloadPreview() {
   const frame = $('previewFrame');
   if (!frame || !activePreviewHtml) return;
+  showPreviewError('');
   frame.srcdoc = activePreviewHtml;
 }
 
 function openPreviewInTab() {
   if (!activePreviewHtml) return;
-  const blob = new Blob([activePreviewHtml], { type: 'text/html;charset=utf-8' });
+  // الصفحة تشتغل داخل إطار معزول حتى ما تقدر توصل لجلسة دخولك
+  const wrapper = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><iframe sandbox="allow-scripts allow-forms allow-modals" style="border:0;width:100vw;height:100vh;display:block" srcdoc="${esc(activePreviewHtml)}"></iframe>`;
+  const blob = new Blob([wrapper], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   window.open(url, '_blank', 'noopener');
   setTimeout(() => URL.revokeObjectURL(url), 10000);
@@ -776,6 +821,29 @@ async function callAI(body, signal) {
 
 const toHistory = (messages) => messages.map(m => ({ role: m.role, content: m.content, files: (m.attachments || []).map(a => a.name), images: (m.attachments || []).filter(a => a.type === 'image').map(a => a.url) }));
 
+const WANTS_SOURCES = /مصدر|مصادر|مراجع|ابحث|دو[ّ]?ر ?لي|يدور ?لي/;
+
+async function findSources(text, signal) {
+  const ask = 'استخرج موضوع البحث من الطلب التالي. اكتب سطرا واحدا فقط بهذا الشكل: كلمات البحث بالعربية | search keywords in English\n\n' + text.slice(0, 500);
+  let line = '';
+  try {
+    const r = await callAI({ messages: [{ role: 'user', content: ask, files: [], images: [] }], effort: 'fast' }, signal);
+    for (const l of (await r.text()).split('\n')) {
+      if (!l.startsWith('data:') || l.includes('[DONE]')) continue;
+      line += JSON.parse(l.slice(5)).choices?.[0]?.delta?.content ?? '';
+    }
+  } catch(e) { if (e.name === 'AbortError') throw e; console.error(e); }
+  const [ar, en] = (line.includes('|') ? line : text + '|').split('|').map(x => x.trim());
+  const search = async (lang, q) => {
+    if (!q) return [];
+    try {
+      const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch=${encodeURIComponent(q)}`, { signal });
+      return ((await r.json()).query?.search || []).map(x => ({ title: x.title, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(x.title.replace(/ /g, '_'))}`, snippet: x.snippet.replace(/<[^>]+>/g, '') }));
+    } catch(e) { if (e.name === 'AbortError') throw e; return []; }
+  };
+  return (await Promise.all([search('ar', ar), search('en', en)])).flat();
+}
+
 async function startAssistantGeneration(chatObj) {
   isGenerating = true;
   const sendBtn = $('send');
@@ -799,6 +867,12 @@ async function startAssistantGeneration(chatObj) {
     const wantsSite = /موقع|متجر|صفحة|صفحه|واجهة|واجهه|تصميم|صمم|لعبة|لعبه|website|html/i.test(history.map(m => m.content).join(' '));
     if(wantsSite) history[history.length - 1].content += SITE_NOTE;
     history[history.length - 1].content += styleNote(chatObj);
+    const question = chatObj.messages[chatObj.messages.length - 2]?.content || '';
+    let sources = null;
+    if (WANTS_SOURCES.test(question)) {
+      sources = await findSources(question, controller.signal);
+      history[history.length - 1].content += '\n\n(نتائج بحث من ويكيبيديا. اعتمد على المناسب منها ولا تخترع روابط أو مراجع غيرها. لا تكتب قائمة روابط، النظام يضيفها:\n' + (sources.map(x => '- ' + x.title + ': ' + x.snippet).join('\n') || 'لا توجد نتائج، أخبر المستخدم بذلك') + ')';
+    }
     const r = await callAI({ messages: history, effort: wantsSite && chatObj.thinking !== 'fast' ? 'deep' : EFFORTS[chatObj.thinking] || 'balanced' }, controller.signal);
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
@@ -816,6 +890,9 @@ async function startAssistantGeneration(chatObj) {
       showStreaming(chatObj, reply);
     }
     if(!reply.content) throw new Error('رد فارغ');
+    if(sources) reply.content += sources.length
+      ? '\n\n**مصادر من ويكيبيديا:**\n' + sources.map(x => `- [${x.title.replace(/[\[\]]/g, '')}](${x.url.replace(/\(/g, '%28').replace(/\)/g, '%29')})`).join('\n')
+      : '\n\nما لقيت مصادر لهذا الموضوع في ويكيبيديا.';
     updateTitle(chatObj);
   } catch(e) {
     if(e.name !== 'AbortError') reply.content += `\n\nخطأ: ${e.message}`;
@@ -1200,6 +1277,17 @@ supabaseClient.auth.onAuthStateChange((_e, session) => setTimeout(() => {
   askName(user);
   loadChats();
 }, 0));
+
+const chatBox = $('chatContainer');
+const updateScrollBtn = () => $('scrollDownBtn').style.display = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight > 150 ? 'flex' : 'none';
+chatBox.addEventListener('scroll', updateScrollBtn, { passive: true });
+new MutationObserver(updateScrollBtn).observe(chatBox, { childList: true, subtree: true });
+$('scrollDownBtn').onclick = () => chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+// روابط الردود تفتح في تبويب جديد بدل ما تطلعك من سند
+chatBox.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="http"]');
+  if (a) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); }
+});
 
 renderChats();
 markThinking();
