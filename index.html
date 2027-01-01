@@ -633,7 +633,18 @@ function sendMessage() {
 
 const esc = (t) => String(t).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
 const EFFORTS = { fast: 'fast', normal: 'balanced', advanced: 'deep', intensive: 'deep', legendary: 'deep' };
-const SITE_NOTE = '\n\n(ملاحظة للعرض: إذا كان المطلوب إنشاء أو تعديل موقع أو صفحة، فأرسل الصفحة كاملة في ملف HTML واحد داخل ```html ويكون CSS و JavaScript بداخله.)';
+const SITE_NOTE = `
+
+(دليل إلزامي إذا كان المطلوب إنشاء أو تعديل موقع. اشتغل كمصمم ومطور محترف:
+الإخراج: صفحة كاملة تعمل في ملف HTML واحد داخل \`\`\`html ، و CSS و JavaScript بداخله. لا تختصر ولا تترك أجزاء للمستخدم. عند التعديل أعد الملف كاملا.
+الهوية: اختر ألوانا وخطا عربيا من Google Fonts يناسبان نشاط الموقع تحديدا، بتباين واضح، وتجنب التصميم المكرر.
+الأقسام: شريط علوي ثابت، واجهة رئيسية قوية، المحتوى أو المنتجات، آراء أو مميزات، تواصل، وتذييل. متجاوب تماما مع الجوال.
+الصور: استخدم https://loremflickr.com/800/600/KEYWORD?lock=N مع كلمة إنجليزية تصف الصورة ورقم مختلف لكل صورة، مع خلفية متدرجة تظهر إذا لم تحمل. إذا أعطاك المستخدم روابط صوره فاستخدمها.
+البصريات: أيقونات SVG وتدرجات وأشكال تخدم الفكرة بدون مبالغة.
+المتجر (إذا كان الموقع للبيع): سلة جانبية تعمل فعليا (إضافة، زيادة وإنقاص الكمية، حذف، مجموع، عداد على أيقونة السلة، رسالة تأكيد)، وتصنيفات وبحث. لا تدع وجود دفع حقيقي.
+عرض الصور: الضغط على المنتج يفتح نافذة بصورة كبيرة وتفاصيل، مع أسهم تنقل وإغلاق بزر Escape.
+الحركة: انتقالات ناعمة، ظهور عند التمرير، وتأثيرات تفاعل، مع احترام prefers-reduced-motion. المحتوى ظاهر افتراضيا حتى لو تعطل السكربت.
+التقنية: لا تستخدم localStorage إلا داخل try/catch. تأكد أن كل زر يعمل وأنه لا يوجد خطأ في JavaScript.)`;
 const LEGENDARY_NOTE = '\n\n(تعليمات النمط الأسطوري: حلل الطلب بعمق وخطط قبل الإجابة. في البرمجة اكتب كودا كاملا يعمل وراجعه من الأخطاء. في التصميم قدم تصميما متقنا ومميزا ومتجاوبا مع الجوال.)';
 
 async function callAI(body, signal) {
@@ -671,8 +682,9 @@ async function startAssistantGeneration(chatObj) {
   try {
     const history = toHistory(chatObj.messages.slice(0, -1));
     if(chatObj.thinking === 'legendary') history[history.length - 1].content += LEGENDARY_NOTE;
-    if(/موقع|صفحة|صفحه|واجهة|واجهه|تصميم|صمم|لعبة|لعبه|website|html/i.test(history.map(m => m.content).join(' '))) history[history.length - 1].content += SITE_NOTE;
-    const r = await callAI({ messages: history, effort: EFFORTS[chatObj.thinking] || 'balanced' }, controller.signal);
+    const wantsSite = /موقع|متجر|صفحة|صفحه|واجهة|واجهه|تصميم|صمم|لعبة|لعبه|website|html/i.test(history.map(m => m.content).join(' '));
+    if(wantsSite) history[history.length - 1].content += SITE_NOTE;
+    const r = await callAI({ messages: history, effort: wantsSite && chatObj.thinking !== 'fast' ? 'deep' : EFFORTS[chatObj.thinking] || 'balanced' }, controller.signal);
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
     for(;;) {
