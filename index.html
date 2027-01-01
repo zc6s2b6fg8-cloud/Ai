@@ -187,6 +187,19 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 
 .thinking-status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
 .thinking-timer { display: inline-flex; align-items: center; gap: 4px; font-size: .82rem; font-variant-numeric: tabular-nums; direction: ltr; color: var(--muted); }
+/* Sidebar controls */
+.sidebar { width: 320px; }
+.list { gap: 2px; }
+.list-label { font-size: .75rem; color: var(--muted); padding: .7rem .5rem .3rem; }
+.list-empty { font-size: .85rem; color: var(--muted); text-align: center; padding: 1.5rem .5rem; }
+.item { background: transparent; border-color: transparent; flex-wrap: wrap; flex-shrink: 0; padding: .35rem .4rem .35rem .7rem; }
+.item:hover { border-color: transparent; }
+.item.active { background: var(--alt); border-color: var(--accent); }
+.item-title { min-width: 0; text-align: start; }
+.item-more { width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; color: var(--muted); }
+.item-menu { display: flex; gap: 6px; width: 100%; padding-top: 4px; }
+.item-menu button { flex: 1; min-height: 40px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: .8rem; color: var(--text); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.item-menu .danger { color: #fca5a5; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -735,38 +748,68 @@ function speakMsg(idx) {
   else showToast('متصفحك لا يدعم قراءة النصوص');
 }
 
-function renderChats(filteredList) {
-  const targetChats = filteredList || chats;
-  $('chatList').innerHTML = targetChats.map(c => `
-    <div class="item ${String(c.id) === String(currentId) ? 'active' : ''}" data-chat-id="${esc(String(c.id))}">
+let openMenuId = null;
+
+function renderChats() {
+  const q = $('searchChatsInput').value.trim().toLowerCase();
+  const found = q ? chats.filter(c => [c.title || '', ...(c.messages || []).map(m => m.content || '')].some(t => t.toLowerCase().includes(q))) : chats;
+  const row = (c) => {
+    const id = String(c.id);
+    return `
+    <div class="item ${id === String(currentId) ? 'active' : ''}" data-chat-id="${esc(id)}">
       <span class="item-title">${esc(c.title || 'محادثة جديدة')}</span>
-      <div class="item-actions">
-        <button type="button" class="item-action-btn" data-action="rename" title="إعادة تسمية"><i class="fa-solid fa-pen"></i></button>
-        <button type="button" class="item-action-btn danger" data-action="delete" title="حذف"><i class="fa-solid fa-trash"></i></button>
-      </div>
-    </div>
-  `).join('');
+      <button type="button" class="item-more" data-action="menu" title="خيارات" aria-label="خيارات" aria-expanded="${id === openMenuId}"><i class="fa-solid fa-ellipsis"></i></button>
+      ${id === openMenuId ? `<div class="item-menu">
+        <button type="button" data-action="pin"><i class="fa-solid fa-thumbtack"></i> ${c.pinned ? 'إلغاء التثبيت' : 'تثبيت'}</button>
+        <button type="button" data-action="rename"><i class="fa-solid fa-pen"></i> تسمية</button>
+        <button type="button" class="danger" data-action="delete"><i class="fa-solid fa-trash"></i> حذف</button>
+      </div>` : ''}
+    </div>`;
+  };
+  const section = (label, list) => list.length ? `<div class="list-label">${label}</div>` + list.map(row).join('') : '';
+  $('chatList').innerHTML = found.length
+    ? section('المثبتة', found.filter(c => c.pinned)) + section('المحادثات', found.filter(c => !c.pinned))
+    : '<div class="list-empty">ما فيه محادثة تطابق بحثك</div>';
 }
 
 $('chatList').addEventListener('click', (e) => {
-  const btn = e.target.closest('.item-action-btn');
   const item = e.target.closest('.item');
   if (!item) return;
   const id = item.dataset.chatId;
-  if (btn) {
-    e.stopPropagation();
-    if (btn.dataset.action === 'rename') renameChat(id);
-    if (btn.dataset.action === 'delete') deleteChat(id);
-    return;
-  }
-  switchChat(id);
+  const action = e.target.closest('[data-action]')?.dataset.action;
+  if (!action) { if (!e.target.closest('.item-menu')) switchChat(id); return; }
+  e.stopPropagation();
+  if (action === 'menu') openMenuId = openMenuId === id ? null : id;
+  else openMenuId = null;
+  if (action === 'pin') togglePin(id);
+  if (action === 'rename') renameChat(id);
+  if (action === 'delete') deleteChat(id);
+  renderChats();
 });
+
+function togglePin(id) {
+  const c = chats.find(x => String(x.id) === id);
+  if (!c) return;
+  c.pinned = !c.pinned;
+  saveChat(c);
+}
+
+function filterChats() { renderChats(); }
+
+let touchStartX = null;
+$('sidebar').addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+$('sidebar').addEventListener('touchend', (e) => {
+  if (touchStartX !== null && e.changedTouches[0].clientX - touchStartX > 70) toggleSidebar(false);
+  touchStartX = null;
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleSidebar(false); });
 
 function switchChat(id) {
   const target = chats.find(c => String(c.id) === String(id));
   if (!target) return;
   if (isGenerating) stopGeneration();
   currentId = String(target.id);
+  openMenuId = null;
   closePreview();
   markThinking();
   renderChats();
@@ -874,7 +917,7 @@ let userId = null;
 async function saveChat(c) {
   if(!userId || !chats.includes(c)) return;
   const messages = c.messages.map(m => ({ ...m, attachments: (m.attachments || []).map(a => ({ name: a.name, type: a.type })) }));
-  const { error } = await supabaseClient.from('sanad_chats').upsert({ user_id: userId, id: c.id, title: c.title, updated_at: new Date().toISOString(), data: { messages, thinking: c.thinking, renamed: !!c.renamed } });
+  const { error } = await supabaseClient.from('sanad_chats').upsert({ user_id: userId, id: c.id, title: c.title, updated_at: new Date().toISOString(), data: { messages, thinking: c.thinking, renamed: !!c.renamed, pinned: !!c.pinned } });
   if(error) showToast('تعذر الحفظ: ' + error.message);
 }
 
