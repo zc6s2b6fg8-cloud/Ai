@@ -338,6 +338,7 @@ header { position: relative; }
           </div>
           <div style="display:flex; gap:8px;">
             <button type="button" class="action-icon-btn" onclick="cancelVoiceRecording()" title="إلغاء"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" class="action-icon-btn" id="voiceEditBtn" onclick="editVoiceRecording()" title="تعديل النص" aria-label="تعديل النص"><i class="fa-solid fa-pen"></i></button>
             <button type="button" class="action-icon-btn active" onclick="stopAndSendVoiceRecording()" title="إرسال"><i class="fa-solid fa-check"></i></button>
           </div>
         </div>
@@ -679,7 +680,15 @@ function finishVoice() {
   $('voiceBar').style.display = 'none';
   if (!v.done) { if (!v.failed) showToast('ما سمعت شي'); return; }
   textarea.value = (textarea.value + ' ' + v.done).trim();
-  if (v.send) sendMessage();
+  if (v.send) return sendMessage();
+  textarea.oninput();
+  textarea.focus();
+}
+// القلم: يوقف التسجيل وينزل النص في مربع الكتابة بدون إرسال
+function editVoiceRecording() {
+  if (!voice) return;
+  voice.failed = true;
+  voice.rec.stop();
 }
 function cancelVoiceRecording() {
   const v = voice;
