@@ -302,7 +302,7 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
           </div>
         </div>
         <div class="header-actions">
-          <button type="button" class="action-icon-btn" id="modelSelectBtn" title="تغيير النموذج"><i class="fa-solid fa-chevron-down"></i></button>
+          <button type="button" class="action-icon-btn" id="modelSelectBtn" title="نمط العمل"><i class="fa-solid fa-chevron-down"></i></button>
           <button type="button" class="action-icon-btn" id="shareChatBtn" title="مشاركة المحادثة"><i class="fa-solid fa-share-nodes"></i></button>
           <button type="button" class="action-icon-btn" id="newChatTopBtn" title="محادثة جديدة"><i class="fa-solid fa-plus"></i></button>
         </div>
@@ -329,13 +329,18 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 
         <div class="attachments-preview-box" id="attachmentsPreviewBox"></div>
 
+        <div class="dropdown-menu" id="shareMenu" style="position:fixed; top:66px; bottom:auto; left:12px; right:auto; z-index:50;">
+          <button type="button" class="menu-item" onclick="shareText()"><i class="fa-solid fa-copy"></i> نسخ أو مشاركة المحادثة</button>
+          <button type="button" class="menu-item" onclick="downloadSite()"><i class="fa-solid fa-download"></i> تنزيل آخر موقع</button>
+        </div>
+
         <div class="dropdown-menu" id="toolsMenu">
           <label class="menu-item" style="cursor:pointer;"><i class="fa-solid fa-image"></i> إرفاق صور <input type="file" id="imageInput" accept="image/*" multiple style="display:none"></label>
           <label class="menu-item" style="cursor:pointer;"><i class="fa-solid fa-file-arrow-up"></i> رفع ملفات (PDF, Word) <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx" multiple style="display:none"></label>
           <button type="button" class="menu-item" onclick="triggerCamera()"><i class="fa-solid fa-camera"></i> التقاط بالكاميرا</button>
         </div>
 
-        <div class="dropdown-menu" id="thinkingMenu" style="right: 50px; width: 260px;">
+        <div class="dropdown-menu" id="thinkingMenu" style="position:fixed; top:66px; bottom:auto; left:12px; right:auto; width:260px; z-index:50;">
           <div style="padding: 6px 10px; font-size:0.75rem; color:var(--muted); font-weight:700;">نمط العمل</div>
           <button type="button" class="menu-item" data-level="fast" onclick="setThinkingLevel('fast')"><i class="fa-solid fa-bolt"></i><span class="mode-text"><strong>سريع جداً</strong><small>للأشياء البسيطة والأسئلة السريعة</small></span></button>
           <button type="button" class="menu-item" data-level="normal" onclick="setThinkingLevel('normal')"><i class="fa-solid fa-comment"></i><span class="mode-text"><strong>طبيعي</strong><small>ممتاز ومعقول لأغلب الاستخدام</small></span></button>
@@ -543,27 +548,40 @@ $('overlay').onclick = () => toggleSidebar(false);
 $('plusBtn').onclick = (e) => {
   e.stopPropagation();
   $('thinkingMenu').style.display = 'none';
+  $('shareMenu').style.display = 'none';
   const m = $('toolsMenu');
   m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
 };
 
-$('thinkingBtn').onclick = (e) => {
+function toggleMenu(id) {
+  const open = $(id).style.display !== 'flex';
+  ['toolsMenu', 'thinkingMenu', 'shareMenu'].forEach(m => $(m).style.display = 'none');
+  if (open) $(id).style.display = 'flex';
+}
+// نفس قائمة الأنماط: تطلع تحت السهم العلوي أو فوق زر المخ
+function openModes(e, fromBottom) {
   e.stopPropagation();
-  $('toolsMenu').style.display = 'none';
-  const m = $('thinkingMenu');
+  Object.assign($('thinkingMenu').style, fromBottom
+    ? { position: 'absolute', top: 'auto', bottom: '85px', left: 'auto', right: '50px' }
+    : { position: 'fixed', top: '66px', bottom: 'auto', left: '12px', right: 'auto' });
   markThinking();
-  m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
-};
+  toggleMenu('thinkingMenu');
+}
+$('modelSelectBtn').onclick = (e) => openModes(e, false);
+$('thinkingBtn').onclick = (e) => openModes(e, true);
+$('shareChatBtn').onclick = (e) => { e.stopPropagation(); toggleMenu('shareMenu'); };
 
 document.addEventListener('click', () => {
   $('toolsMenu').style.display = 'none';
   $('thinkingMenu').style.display = 'none';
+  $('shareMenu').style.display = 'none';
 });
 
 function markThinking() {
   const level = chats.find(x => x.id === currentId)?.thinking || 'normal';
   $('thinkingMenu').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.level === (level === 'intensive' ? 'advanced' : level)));
   $('thinkingBtn').classList.toggle('active', level !== 'normal');
+  $('currentModelTitle').textContent = 'سند · ' + ({ fast: 'سريع جداً', normal: 'طبيعي', advanced: 'عالي', intensive: 'عالي', legendary: 'أسطوري' }[level] || 'طبيعي');
 }
 
 function setThinkingLevel(level) {
@@ -619,12 +637,55 @@ function triggerCamera() {
   $('toolsMenu').style.display = 'none';
 }
 
-$('micBtn').onclick = () => { $('voiceBar').style.display = 'flex'; showToast('بدء التسجيل الصوتي...'); };
-function cancelVoiceRecording() { $('voiceBar').style.display = 'none'; showToast('تم إلغاء التسجيل'); }
-function stopAndSendVoiceRecording() {
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let voice = null; // التسجيل الحالي
+
+$('micBtn').onclick = () => {
+  if (voice) return;
+  if (!Recognition) return showToast('متصفحك ما يدعم الصوت، جرب Chrome أو Safari');
+  const v = voice = { rec: new Recognition(), done: '', current: '', send: false };
+  v.rec.lang = 'ar-SA';
+  v.rec.continuous = true;
+  v.rec.interimResults = true;
+  v.rec.onresult = (e) => {
+    v.current = Array.from(e.results).map(r => r[0].transcript).join(' ');
+    $('voiceStatusText').textContent = (v.done + ' ' + v.current).trim().slice(-80);
+  };
+  v.rec.onerror = (e) => {
+    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    showToast(e.error === 'not-allowed' ? 'اسمح للمتصفح باستخدام المايك' : 'تعذر التسجيل: ' + e.error);
+    v.failed = true;
+  };
+  v.rec.onend = () => {
+    if (voice !== v) return;
+    v.done = (v.done + ' ' + v.current).trim();
+    v.current = '';
+    if (v.send || v.failed) return finishVoice();
+    v.rec.start(); // المتصفح يوقف عند السكوت، فنكمل حتى يضغط المستخدم
+  };
+  $('voiceBar').style.display = 'flex';
+  $('voiceStatusText').textContent = 'تكلم الآن...';
+  v.rec.start();
+};
+
+function finishVoice() {
+  const v = voice;
+  voice = null;
   $('voiceBar').style.display = 'none';
-  $('userInput').value = "مرحباً، أود الاستفسار عن تفاصيل نظام الذكاء الاصطناعي وكيفية ربطه بالواجهة.";
-  sendMessage();
+  if (!v.done) { if (!v.failed) showToast('ما سمعت شي'); return; }
+  textarea.value = (textarea.value + ' ' + v.done).trim();
+  if (v.send) sendMessage();
+}
+function cancelVoiceRecording() {
+  const v = voice;
+  voice = null;
+  v?.rec.abort();
+  $('voiceBar').style.display = 'none';
+}
+function stopAndSendVoiceRecording() {
+  if (!voice) return;
+  voice.send = true;
+  voice.rec.stop();
 }
 
 $('newChatBtn').onclick = () => createNewChat();
@@ -983,8 +1044,27 @@ async function saveSettings() {
   toggleSettings(false);
 }
 
-$('shareChatBtn').onclick = () => showToast('تم نسخ رابط مشاركة المحادثة الحالية');
-$('modelSelectBtn').onclick = () => showToast('النموذج الحالي: سند (متطور)');
+async function shareText() {
+  const c = chats.find(x => String(x.id) === String(currentId));
+  if (!c?.messages.length) return showToast('المحادثة فاضية');
+  const text = c.title + '\n\n' + c.messages.map(m => (m.role === 'user' ? 'أنا: ' : 'سند: ') + m.content).join('\n\n');
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share({ title: c.title, text });
+    await navigator.clipboard.writeText(text);
+    showToast('تم نسخ المحادثة');
+  } catch(e) { if (e.name !== 'AbortError') showToast('تعذرت المشاركة'); }
+}
+
+function downloadSite() {
+  const c = chats.find(x => String(x.id) === String(currentId));
+  const html = [...(c?.messages || [])].reverse().filter(m => m.role === 'assistant').map(m => extractHtmlForPreview(m.content)).find(Boolean);
+  if (!html) return showToast('ما فيه موقع في هذه المحادثة');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([addPreviewImages(html)], { type: 'text/html;charset=utf-8' }));
+  a.download = 'site.html';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
 
 let userId = null;
 
@@ -1061,6 +1141,7 @@ supabaseClient.auth.onAuthStateChange((_e, session) => setTimeout(() => {
 }, 0));
 
 renderChats();
+markThinking();
 </script>
 </body>
 </html>
