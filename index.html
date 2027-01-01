@@ -203,6 +203,14 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
 .item-menu { display: flex; gap: 6px; width: 100%; padding-top: 4px; }
 .item-menu button { flex: 1; min-height: 40px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: .8rem; color: var(--text); display: flex; align-items: center; justify-content: center; gap: 6px; }
 .item-menu .danger { color: #fca5a5; }
+header { position: relative; }
+.logo-area { position: absolute; left: 50%; transform: translateX(-50%); font-size: 1.9rem; pointer-events: none; }
+.style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.style-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: .9rem .5rem; border-radius: 14px; background: var(--alt); border: 1px solid var(--border); }
+.style-chip strong { font-size: 1rem; }
+.style-chip small { font-size: .72rem; color: var(--muted); text-align: center; }
+.style-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.style-chip[aria-pressed="true"] small { color: #fff; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
@@ -275,6 +283,14 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
   </div>
 </div>
 
+<div class="modal-overlay" id="stylesModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header"><span>أسلوب سند</span><small style="color:var(--muted);font-weight:400;">تقدر تختار أكثر من واحد</small></div>
+    <div class="style-grid" id="styleGrid"></div>
+    <button type="button" id="stylesDone" style="background:var(--accent);color:#fff;padding:.8rem;border-radius:10px;font-weight:700;">تم</button>
+  </div>
+</div>
+
 <div id="app">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
@@ -296,13 +312,10 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
       <header>
         <div style="display:flex; align-items:center; gap:10px;">
           <button type="button" class="action-icon-btn" id="menuToggleBtn" title="القائمة الجانبية"><i class="fa-solid fa-bars"></i></button>
-          <div class="logo-area">
-            <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
-            <span id="currentModelTitle">سند</span>
-          </div>
+          <div class="logo-area"><span>سند</span></div>
         </div>
         <div class="header-actions">
-          <button type="button" class="action-icon-btn" id="modelSelectBtn" title="نمط العمل"><i class="fa-solid fa-chevron-down"></i></button>
+          <button type="button" class="action-icon-btn" id="styleBtn" title="أسلوب الشات" aria-label="أسلوب الشات"><i class="fa-solid fa-masks-theater"></i></button>
           <button type="button" class="action-icon-btn" id="shareChatBtn" title="مشاركة المحادثة"><i class="fa-solid fa-share-nodes"></i></button>
           <button type="button" class="action-icon-btn" id="newChatTopBtn" title="محادثة جديدة"><i class="fa-solid fa-plus"></i></button>
         </div>
@@ -340,7 +353,7 @@ textarea { flex: 1; resize: none; min-height: 40px; max-height: 140px; outline: 
           <button type="button" class="menu-item" onclick="triggerCamera()"><i class="fa-solid fa-camera"></i> التقاط بالكاميرا</button>
         </div>
 
-        <div class="dropdown-menu" id="thinkingMenu" style="position:fixed; top:66px; bottom:auto; left:12px; right:auto; width:260px; z-index:50;">
+        <div class="dropdown-menu" id="thinkingMenu" style="right: 50px; width: 260px;">
           <div style="padding: 6px 10px; font-size:0.75rem; color:var(--muted); font-weight:700;">نمط العمل</div>
           <button type="button" class="menu-item" data-level="fast" onclick="setThinkingLevel('fast')"><i class="fa-solid fa-bolt"></i><span class="mode-text"><strong>سريع جداً</strong><small>للأشياء البسيطة والأسئلة السريعة</small></span></button>
           <button type="button" class="menu-item" data-level="normal" onclick="setThinkingLevel('normal')"><i class="fa-solid fa-comment"></i><span class="mode-text"><strong>طبيعي</strong><small>ممتاز ومعقول لأغلب الاستخدام</small></span></button>
@@ -558,17 +571,7 @@ function toggleMenu(id) {
   ['toolsMenu', 'thinkingMenu', 'shareMenu'].forEach(m => $(m).style.display = 'none');
   if (open) $(id).style.display = 'flex';
 }
-// نفس قائمة الأنماط: تطلع تحت السهم العلوي أو فوق زر المخ
-function openModes(e, fromBottom) {
-  e.stopPropagation();
-  Object.assign($('thinkingMenu').style, fromBottom
-    ? { position: 'absolute', top: 'auto', bottom: '85px', left: 'auto', right: '50px' }
-    : { position: 'fixed', top: '66px', bottom: 'auto', left: '12px', right: 'auto' });
-  markThinking();
-  toggleMenu('thinkingMenu');
-}
-$('modelSelectBtn').onclick = (e) => openModes(e, false);
-$('thinkingBtn').onclick = (e) => openModes(e, true);
+$('thinkingBtn').onclick = (e) => { e.stopPropagation(); markThinking(); toggleMenu('thinkingMenu'); };
 $('shareChatBtn').onclick = (e) => { e.stopPropagation(); toggleMenu('shareMenu'); };
 
 document.addEventListener('click', () => {
@@ -578,10 +581,10 @@ document.addEventListener('click', () => {
 });
 
 function markThinking() {
+  $('styleBtn').classList.toggle('active', !!chats.find(x => x.id === currentId)?.styles?.length);
   const level = chats.find(x => x.id === currentId)?.thinking || 'normal';
   $('thinkingMenu').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.level === (level === 'intensive' ? 'advanced' : level)));
   $('thinkingBtn').classList.toggle('active', level !== 'normal');
-  $('currentModelTitle').textContent = 'سند · ' + ({ fast: 'سريع جداً', normal: 'طبيعي', advanced: 'عالي', intensive: 'عالي', legendary: 'أسطوري' }[level] || 'طبيعي');
 }
 
 function setThinkingLevel(level) {
@@ -692,7 +695,7 @@ $('newChatBtn').onclick = () => createNewChat();
 $('newChatTopBtn').onclick = () => createNewChat();
 
 function createNewChat() {
-  const newC = { id: Date.now().toString(), title: 'محادثة جديدة', messages: [], thinking: 'normal', archived: false, pinned: false };
+  const newC = { id: Date.now().toString(), title: 'محادثة جديدة', messages: [], thinking: 'normal', archived: false, pinned: false, styles: [...(chats.find(x => String(x.id) === String(currentId))?.styles || [])] };
   chats.unshift(newC);
   currentId = newC.id;
   closePreview();
@@ -780,6 +783,7 @@ async function startAssistantGeneration(chatObj) {
     if(chatObj.thinking === 'legendary') history[history.length - 1].content += LEGENDARY_NOTE;
     const wantsSite = /موقع|متجر|صفحة|صفحه|واجهة|واجهه|تصميم|صمم|لعبة|لعبه|website|html/i.test(history.map(m => m.content).join(' '));
     if(wantsSite) history[history.length - 1].content += SITE_NOTE;
+    history[history.length - 1].content += styleNote(chatObj);
     const r = await callAI({ messages: history, effort: wantsSite && chatObj.thinking !== 'fast' ? 'deep' : EFFORTS[chatObj.thinking] || 'balanced' }, controller.signal);
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
@@ -1044,6 +1048,45 @@ async function saveSettings() {
   toggleSettings(false);
 }
 
+const STYLES = {
+  kind: ['🤍', 'حنون', 'لطيف ويطمنك', 'حنون ولطيف ومشجع'],
+  frank: ['🎯', 'صريح', 'يعطيك الزبدة بدون مجاملة', 'صريح ومباشر بدون مجاملة'],
+  angry: ['😤', 'عصبي', 'متنرفز بس يساعدك', 'عصبي ومتذمر بشكل تمثيلي خفيف، بدون شتائم أو إهانة، مع تقديم المساعدة كاملة'],
+  funny: ['😂', 'فرفوش', 'خفيف دم', 'مرح وخفيف الدم'],
+  saudi: ['🗣️', 'سعودي', 'يسولف باللهجة', 'يتكلم باللهجة السعودية العامية'],
+  formal: ['👔', 'رسمي', 'فصحى ومرتب', 'رسمي بالعربية الفصحى'],
+  short: ['⚡', 'مختصر', 'ردود قصيرة', 'مختصر جدا'],
+  teacher: ['📚', 'معلم', 'يشرح خطوة خطوة', 'معلم يشرح خطوة خطوة بأمثلة']
+};
+
+const currentChat = () => chats.find(x => String(x.id) === String(currentId));
+
+function styleNote(c) {
+  const picked = (c.styles || []).map(k => STYLES[k]?.[3]).filter(Boolean);
+  if (!picked.length) return '';
+  return '\n\n(أسلوب الرد المطلوب، اجمع بينها: ' + picked.join('، ') + '. إذا كان المستخدم متضايقا أو الموضوع حساسا فكن لطيفا وجادا.)';
+}
+
+function renderStyles() {
+  const picked = currentChat()?.styles || [];
+  $('styleGrid').innerHTML = Object.entries(STYLES).map(([k, [icon, name, desc]]) =>
+    `<button type="button" class="style-chip" data-style="${k}" aria-pressed="${picked.includes(k)}"><strong>${icon} ${name}</strong><small>${desc}</small></button>`).join('');
+  $('styleBtn').classList.toggle('active', picked.length > 0);
+}
+
+$('styleBtn').onclick = () => { renderStyles(); $('stylesModal').style.display = 'flex'; };
+$('stylesDone').onclick = () => $('stylesModal').style.display = 'none';
+$('stylesModal').onclick = (e) => { if (e.target === $('stylesModal')) $('stylesModal').style.display = 'none'; };
+$('styleGrid').onclick = (e) => {
+  const key = e.target.closest('.style-chip')?.dataset.style;
+  const c = currentChat();
+  if (!key || !c) return;
+  const picked = c.styles || [];
+  c.styles = picked.includes(key) ? picked.filter(k => k !== key) : [...picked, key];
+  renderStyles();
+  saveChat(c);
+};
+
 async function shareText() {
   const c = chats.find(x => String(x.id) === String(currentId));
   if (!c?.messages.length) return showToast('المحادثة فاضية');
@@ -1071,7 +1114,7 @@ let userId = null;
 async function saveChat(c, keepTime) {
   if(!userId || !chats.includes(c)) return;
   const messages = c.messages.map(m => ({ ...m, attachments: (m.attachments || []).map(a => ({ name: a.name, type: a.type })) }));
-  const { error } = await supabaseClient.from('sanad_chats').upsert({ user_id: userId, id: c.id, title: c.title, updated_at: (keepTime && c.updatedAt) || (c.updatedAt = new Date().toISOString()), data: { messages, thinking: c.thinking, renamed: !!c.renamed, provisional: !!c.provisional, pinned: !!c.pinned } });
+  const { error } = await supabaseClient.from('sanad_chats').upsert({ user_id: userId, id: c.id, title: c.title, updated_at: (keepTime && c.updatedAt) || (c.updatedAt = new Date().toISOString()), data: { messages, thinking: c.thinking, renamed: !!c.renamed, styles: c.styles || [], provisional: !!c.provisional, pinned: !!c.pinned } });
   if(error) showToast('تعذر الحفظ: ' + error.message);
 }
 
