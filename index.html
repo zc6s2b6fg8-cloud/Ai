@@ -407,10 +407,17 @@ const showToast = (msg) => {
 
 function extractHtmlForPreview(content) {
   if (!content) return '';
-  const fenced = content.match(/```(?:html|htm)\s*([\s\S]*?)```/i);
-  if (fenced && fenced[1]) return fenced[1].trim();
-  if (/<!doctype html|<html[\s>]/i.test(content)) return content.trim();
-  return '';
+  const blocks = [...content.matchAll(/```([\w-]*)[^\n]*\n([\s\S]*?)(?:```|$)/g)].map(m => ({ lang: m[1].toLowerCase(), code: m[2].trim() }));
+  const isPage = (code) => /^\s*(<!--[\s\S]*?-->\s*)*(<!doctype html|<html[\s>]|<body[\s>]|<head[\s>])/i.test(code);
+  const page = blocks.find(x => isPage(x.code)) || blocks.find(x => x.lang === 'html' || x.lang === 'htm');
+  if (!page) return !blocks.length && /<!doctype html|<html[\s>]/i.test(content) ? content.slice(content.search(/<!doctype html|<html[\s>]/i)).trim() : '';
+  // ملفات CSS و JS المنفصلة تندمج داخل الصفحة
+  const join = (langs) => blocks.filter(x => x !== page && langs.includes(x.lang)).map(x => x.code).join('\n');
+  const css = join(['css']), js = join(['js', 'javascript']);
+  let html = page.code;
+  if (css) { const tag = `<style>${css}</style>`; html = html.includes('</head>') ? html.replace('</head>', () => tag + '</head>') : tag + html; }
+  if (js) { const tag = `<script>${js}<\/script>`; html = html.includes('</body>') ? html.replace('</body>', () => tag + '</body>') : html + tag; }
+  return html;
 }
 
 function openPreview(msgIdx) {
@@ -626,6 +633,7 @@ function sendMessage() {
 
 const esc = (t) => String(t).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
 const EFFORTS = { fast: 'fast', normal: 'balanced', advanced: 'deep', intensive: 'deep', legendary: 'deep' };
+const SITE_NOTE = '\n\n(ملاحظة للعرض: إذا كان المطلوب إنشاء أو تعديل موقع أو صفحة، فأرسل الصفحة كاملة في ملف HTML واحد داخل ```html ويكون CSS و JavaScript بداخله.)';
 const LEGENDARY_NOTE = '\n\n(تعليمات النمط الأسطوري: حلل الطلب بعمق وخطط قبل الإجابة. في البرمجة اكتب كودا كاملا يعمل وراجعه من الأخطاء. في التصميم قدم تصميما متقنا ومميزا ومتجاوبا مع الجوال.)';
 
 async function callAI(body, signal) {
@@ -663,6 +671,7 @@ async function startAssistantGeneration(chatObj) {
   try {
     const history = toHistory(chatObj.messages.slice(0, -1));
     if(chatObj.thinking === 'legendary') history[history.length - 1].content += LEGENDARY_NOTE;
+    if(/موقع|صفحة|صفحه|واجهة|واجهه|تصميم|صمم|لعبة|لعبه|website|html/i.test(history.map(m => m.content).join(' '))) history[history.length - 1].content += SITE_NOTE;
     const r = await callAI({ messages: history, effort: EFFORTS[chatObj.thinking] || 'balanced' }, controller.signal);
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
@@ -691,6 +700,7 @@ async function startAssistantGeneration(chatObj) {
   sendBtn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
   sendBtn.classList.remove('stop-mode');
   renderMessages(); saveChat(chatObj);
+  if(chatObj.id === currentId && extractHtmlForPreview(reply.content)) openPreview(chatObj.messages.indexOf(reply));
 }
 
 function showStreaming(chatObj, reply) {
