@@ -208,6 +208,8 @@ header { position: relative; }
 .style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .style-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: .9rem .5rem; border-radius: 14px; background: var(--alt); border: 1px solid var(--border); }
 .style-chip strong { font-size: 1rem; }
+.style-chip i { font-size: 1.2rem; color: var(--accent); }
+.style-chip[aria-pressed="true"] i { color: #fff; }
 .style-chip small { font-size: .72rem; color: var(--muted); text-align: center; }
 .style-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .style-chip[aria-pressed="true"] small { color: #fff; }
@@ -1049,20 +1051,17 @@ async function saveSettings() {
 }
 
 const STYLES = {
-  kind: ['🤍', 'حنون', 'لطيف ويطمنك', 'حنون ولطيف ومشجع'],
-  frank: ['🎯', 'صريح', 'يعطيك الزبدة بدون مجاملة', 'صريح ومباشر بدون مجاملة'],
-  angry: ['😤', 'عصبي', 'متنرفز بس يساعدك', 'عصبي ومتذمر بشكل تمثيلي خفيف، بدون شتائم أو إهانة، مع تقديم المساعدة كاملة'],
-  funny: ['😂', 'مرح', 'خفيف دم', 'مرح وخفيف الدم'],
-  formal: ['👔', 'رسمي', 'فصحى ومرتب', 'رسمي بالعربية الفصحى'],
-  short: ['⚡', 'مختصر', 'ردود قصيرة', 'مختصر جدا'],
-  teacher: ['📚', 'مدرّس', 'يشرح خطوة خطوة', 'مدرس يشرح خطوة خطوة بأمثلة'],
-  coach: ['🔥', 'محفّز', 'يشجعك تكمل', 'محفز وحماسي يشجع على الإنجاز'],
-  buddy: ['🤝', 'خوي', 'يسولف معك كصاحب', 'ودود وعفوي كأنه صديق مقرب'],
-  creative: ['💡', 'مبدع', 'أفكار جديدة', 'مبدع يقترح أفكارا غير تقليدية'],
-  analyst: ['🔍', 'محلل', 'يفصّل ويقارن', 'محلل دقيق يقارن الخيارات بإيجابياتها وسلبياتها'],
-  critic: ['🧐', 'ناقد', 'يطلع لك العيوب', 'ناقد بناء يوضح العيوب وطريقة إصلاحها'],
-  wise: ['🦉', 'حكيم', 'ينصح بهدوء', 'حكيم وهادئ ينصح بتأن'],
-  story: ['📖', 'حكواتي', 'يشرح بقصص', 'يشرح بأسلوب قصصي ممتع']
+  kind: ['fa-heart', 'حنون', 'لطيف ويطمنك', 'حنون ولطيف ومشجع'],
+  frank: ['fa-bullseye', 'صريح', 'يعطيك الزبدة بدون مجاملة', 'صريح ومباشر بدون مجاملة'],
+  angry: ['fa-face-angry', 'عصبي', 'متنرفز بس يساعدك', 'عصبي ومتذمر بشكل تمثيلي خفيف، بدون شتائم أو إهانة، مع تقديم المساعدة كاملة'],
+  funny: ['fa-face-laugh', 'مرح', 'خفيف دم', 'مرح وخفيف الدم'],
+  formal: ['fa-user-tie', 'رسمي', 'فصحى ومرتب', 'رسمي بالعربية الفصحى'],
+  short: ['fa-bolt', 'مختصر', 'ردود قصيرة', 'مختصر جدا'],
+  teacher: ['fa-book-open', 'مدرّس', 'يشرح خطوة خطوة', 'مدرس يشرح خطوة خطوة بأمثلة'],
+  coach: ['fa-fire', 'محفّز', 'يشجعك تكمل', 'محفز وحماسي يشجع على الإنجاز'],
+  buddy: ['fa-handshake', 'خوي', 'يسولف معك كصاحب', 'ودود وعفوي كأنه صديق مقرب'],
+  creative: ['fa-lightbulb', 'مبدع', 'أفكار جديدة', 'مبدع يقترح أفكارا غير تقليدية'],
+  analyst: ['fa-magnifying-glass', 'محلل', 'يفصّل ويقارن', 'محلل دقيق يقارن الخيارات بإيجابياتها وسلبياتها']
 };
 
 const currentChat = () => chats.find(x => String(x.id) === String(currentId));
@@ -1076,7 +1075,7 @@ function styleNote(c) {
 function renderStyles() {
   const picked = currentChat()?.styles || [];
   $('styleGrid').innerHTML = Object.entries(STYLES).map(([k, [icon, name, desc]]) =>
-    `<button type="button" class="style-chip" data-style="${k}" aria-pressed="${picked.includes(k)}"><strong>${icon} ${name}</strong><small>${desc}</small></button>`).join('');
+    `<button type="button" class="style-chip" data-style="${k}" aria-pressed="${picked.includes(k)}"><i class="fa-solid ${icon}"></i><strong>${name}</strong><small>${desc}</small></button>`).join('');
   $('styleBtn').classList.toggle('active', picked.length > 0);
 }
 
