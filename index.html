@@ -703,12 +703,13 @@ function showStreaming(chatObj, reply) {
   if(atBottom) box.scrollTop = box.scrollHeight;
 }
 
+const isGeneric = (t) => /^(تخطي|بداية|بدء|محادثة|تحية|ترحيب|سلام|السلام|مرحبا|أهلا|اهلا)/.test(t || '');
+
 async function askTitle(messages) {
-  const first = messages.find(m => m.role === 'user');
-  if(!first) return '';
-  const fallback = shortTitle(first);
+  const texts = messages.filter(m => m.role === 'user' && m.content).slice(0, 5).map(m => m.content.slice(0, 300));
+  if(!texts.length) return '';
   try {
-    const prompt = 'اقترح عنوانا قصيرا من كلمتين إلى خمس كلمات لمحادثة تبدأ بالرسالة التالية. اكتب العنوان فقط بدون أي شرح أو علامات:\n\n' + (first.content || fallback).slice(0, 500);
+    const prompt = 'اكتب عنوانا من كلمتين إلى خمس كلمات يصف موضوع الرسائل التالية تحديدا. ممنوع العناوين العامة مثل: بداية المحادثة أو محادثة جديدة أو تحية. إذا لم يوجد موضوع بعد فاكتب: تخطي. اكتب العنوان فقط:\n\n' + texts.join('\n---\n');
     const r = await callAI({ messages: [{ role: 'user', content: prompt, files: [], images: [] }], effort: 'fast' });
     let title = '';
     for(const line of (await r.text()).split('\n')) {
@@ -716,20 +717,23 @@ async function askTitle(messages) {
       title += JSON.parse(line.slice(5)).choices?.[0]?.delta?.content ?? '';
     }
     title = (title.trim().split('\n')[0] || '').replace(/["'*#«»]/g, '').trim().slice(0, 50);
-    return title;
+    return isGeneric(title) ? '' : title;
   } catch(e) { console.error(e); return ''; }
 }
 
-const needsTitle = (c) => !c.renamed && (c.title === 'محادثة جديدة' || c.provisional) && c.messages?.some(m => m.role === 'user');
+const needsTitle = (c) => !c.renamed && (c.title === 'محادثة جديدة' || c.provisional || isGeneric(c.title)) && c.messages?.some(m => m.role === 'user');
 
 const shortTitle = (m) => (m?.content || m?.attachments?.[0]?.name || '').trim().split(/\s+/).slice(0, 5).join(' ').slice(0, 40);
 
 async function updateTitle(chatObj) {
   if(!needsTitle(chatObj)) return;
-  const title = await askTitle(chatObj.messages);
-  if(!title || !needsTitle(chatObj) || !chats.includes(chatObj)) return;
+  const aiTitle = await askTitle(chatObj.messages);
+  if(!needsTitle(chatObj) || !chats.includes(chatObj)) return;
+  const longest = chatObj.messages.filter(m => m.role === 'user').sort((x, y) => (y.content || '').length - (x.content || '').length)[0];
+  const title = aiTitle || shortTitle(longest);
+  if(!title) return;
   chatObj.title = title;
-  chatObj.provisional = false;
+  chatObj.provisional = !aiTitle;
   renderChats();
   await saveChat(chatObj, true);
 }
