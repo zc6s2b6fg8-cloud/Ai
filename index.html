@@ -649,13 +649,16 @@ let voice = null; // التسجيل الحالي
 $('micBtn').onclick = () => {
   if (voice) return;
   if (!Recognition) return showToast('متصفحك ما يدعم الصوت، جرب Chrome أو Safari');
-  const v = voice = { rec: new Recognition(), done: '', current: '', send: false };
+  const before = textarea.value.trim(); // نكمل على المكتوب
+  const v = voice = { rec: new Recognition(), before, done: before, current: '', send: false };
   v.rec.lang = 'ar-SA';
   v.rec.continuous = true;
   v.rec.interimResults = true;
   v.rec.onresult = (e) => {
     v.current = Array.from(e.results).map(r => r[0].transcript).join(' ');
-    $('voiceStatusText').textContent = (v.done + ' ' + v.current).trim().slice(-80);
+    textarea.value = (v.done + ' ' + v.current).trim();
+    textarea.oninput();
+    $('voiceStatusText').textContent = textarea.value.slice(-80);
   };
   v.rec.onerror = (e) => {
     if (e.error === 'no-speech' || e.error === 'aborted') return;
@@ -670,7 +673,7 @@ $('micBtn').onclick = () => {
     v.rec.start(); // المتصفح يوقف عند السكوت، فنكمل حتى يضغط المستخدم
   };
   $('voiceBar').style.display = 'flex';
-  $('voiceStatusText').textContent = 'تكلم الآن...';
+  $('voiceStatusText').textContent = before ? before.slice(-80) : 'تكلم الآن...';
   v.rec.start();
 };
 
@@ -679,7 +682,7 @@ function finishVoice() {
   voice = null;
   $('voiceBar').style.display = 'none';
   if (!v.done) { if (!v.failed) showToast('ما سمعت شي'); return; }
-  textarea.value = (textarea.value + ' ' + v.done).trim();
+  textarea.value = v.done;
   if (v.send) return sendMessage();
   textarea.oninput();
   textarea.focus();
@@ -694,6 +697,7 @@ function cancelVoiceRecording() {
   const v = voice;
   voice = null;
   v?.rec.abort();
+  if (v) { textarea.value = v.before; textarea.oninput(); } // الإلغاء يرجع المكتوب مثل ما كان
   $('voiceBar').style.display = 'none';
 }
 function stopAndSendVoiceRecording() {
@@ -721,7 +725,7 @@ textarea.oninput = function() { this.style.height = 'auto'; this.style.height = 
 textarea.onkeydown = (e) => {
   if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if(isGenerating) stopGeneration(); else sendMessage(); }
 };
-$('send').onclick = () => { if(isGenerating) stopGeneration(); else sendMessage(); };
+$('send').onclick = () => { if(isGenerating) stopGeneration(); else if(voice) stopAndSendVoiceRecording(); else sendMessage(); };
 
 function sendMessage() {
   if(isGenerating) return;
