@@ -899,6 +899,43 @@ async function findSources(text, signal) {
   return (await Promise.all([search('ar', ar), search('en', en)])).flat();
 }
 
+// إذا انقطع كود الموقع قبل نهايته نطلب من النموذج يكمله
+const isCut = (t) => /<!doctype html|<html[\s>]/i.test(t) && !/<\/html>/i.test(t);
+
+function joinCode(head, tail) {
+  tail = tail.replace(/^[\s\S]{0,200}?```[\w-]*\n/, (m) => m.trim().startsWith('```\n') ? m : '');
+  // أحيانا يعيد النموذج الصفحة من أولها، فنأخذ النسخة الجديدة
+  if (/^\s*<!doctype html/i.test(tail)) return '```html\n' + tail.trimStart();
+  // نحذف الجزء المكرر بين نهاية القديم وبداية الجديد
+  for (let k = Math.min(600, head.length, tail.length); k >= 20; k--) {
+    if (head.endsWith(tail.slice(0, k))) return head + tail.slice(k);
+  }
+  return head + tail;
+}
+
+async function continueCode(history, reply, effort, signal) {
+  for (let i = 0; i < 5 && isCut(reply.content); i++) {
+    showToast('الموقع طويل، سند يكمل الكود...');
+    let more = '';
+    try {
+      const r = await callAI({ effort, messages: [...history,
+        { role: 'assistant', content: reply.content, files: [], images: [] },
+        { role: 'user', content: 'انقطع ردك قبل نهاية الكود. أكمل من آخر حرف وقفت عنده مباشرة، بدون إعادة ما سبق وبدون مقدمة وبدون علامة كود في البداية، حتى </html>', files: [], images: [] }] }, signal);
+      for (const line of (await r.text()).split('\n')) {
+        if (!line.startsWith('data:') || line.includes('[DONE]')) continue;
+        more += JSON.parse(line.slice(5)).choices?.[0]?.delta?.content ?? '';
+      }
+    } catch(e) {
+      if (e.name === 'AbortError') throw e;
+      console.error(e);
+      showToast('تعذر إكمال الكود: ' + e.message);
+      return;
+    }
+    if (!more.trim()) return;
+    reply.content = joinCode(reply.content, more);
+  }
+}
+
 async function startAssistantGeneration(chatObj) {
   isGenerating = true;
   const sendBtn = $('send');
@@ -930,7 +967,8 @@ async function startAssistantGeneration(chatObj) {
       sources = await findSources(question, controller.signal);
       history[history.length - 1].content += '\n\n(نتائج بحث من ويكيبيديا. اعتمد على المناسب منها ولا تخترع روابط أو مراجع غيرها. لا تكتب قائمة روابط، النظام يضيفها:\n' + (sources.map(x => '- ' + x.title + ': ' + x.snippet).join('\n') || 'لا توجد نتائج، أخبر المستخدم بذلك') + ')';
     }
-    const r = await callAI({ messages: history, effort: wantsSite && chatObj.thinking !== 'fast' ? 'deep' : EFFORTS[chatObj.thinking] || 'balanced' }, controller.signal);
+    const effort = wantsSite && chatObj.thinking !== 'fast' ? 'deep' : EFFORTS[chatObj.thinking] || 'balanced';
+    const r = await callAI({ messages: history, effort }, controller.signal);
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
     for(;;) {
@@ -947,6 +985,8 @@ async function startAssistantGeneration(chatObj) {
       showStreaming(chatObj, reply);
     }
     if(!reply.content) throw new Error('رد فارغ');
+    await continueCode(history, reply, effort, controller.signal);
+    showStreaming(chatObj, reply);
     if(sources) reply.content += sources.length
       ? '\n\n**مصادر من ويكيبيديا:**\n' + sources.map(x => `- [${x.title.replace(/[\[\]]/g, '')}](${x.url.replace(/\(/g, '%28').replace(/\)/g, '%29')})`).join('\n')
       : '\n\nما لقيت مصادر لهذا الموضوع في ويكيبيديا.';
